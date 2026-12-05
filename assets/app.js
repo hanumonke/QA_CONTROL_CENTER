@@ -51,7 +51,7 @@ function runStatusMap() {
   for (const r of loadRuns()) if (!map[r.caso]) map[r.caso] = r;
   return map;
 }
-const state = { data: null, baseCasos: [], index: {}, edges: { out: {}, in: {} }, ficha: null, editing: false };
+const state = { data: null, baseCasos: [], index: {}, edges: { out: {}, in: {} }, tests: [], testIndex: {}, ficha: null, editing: false };
 
 init();
 
@@ -64,11 +64,20 @@ async function init() {
     $("#meta").textContent = `No se pudo cargar la matriz: ${err.message}`;
     return;
   }
+  try {
+    const res = await fetch("data/tests.json");
+    if (res.ok) state.tests = (await res.json()).tests || [];
+  } catch (err) {
+    state.tests = [];
+  }
+  buildTestIndex();
   state.baseCasos = JSON.parse(JSON.stringify(state.data.casos));
   applyStoredEdits();
   renderMeta();
   renderFilters();
   renderCasos();
+  renderTestFilters();
+  renderTests();
   renderErrores();
   buildCodeIndex();
   renderRuns();
@@ -175,7 +184,7 @@ function renderCasos() {
       : '<span class="muted">—</span>';
     return `
     <tr data-id="${esc(c.id)}" title="Abrir ficha">
-      <td><b>${esc(c.id)}</b>${hasEdits(c.id) ? ' <span class="pill run-edit" title="Campos editados">editado</span>' : ""}</td>
+      <td>${renderCaseId(c.id, testsForCase(c.id))}</td>
       <td><span class="pill nivel-${esc(c.nivel)}">${esc(c.nivel)}</span></td>
       <td>${epicChip(c.epica)}</td>
       <td class="title">${esc(c.titulo)}</td>
@@ -188,12 +197,98 @@ function renderCasos() {
     </tr>`;
   }).join("");
   $("#casos-body").onclick = (e) => {
+    if (e.target.closest("a, details, summary")) return;
     const tr = e.target.closest("tr");
     if (tr) openFicha(tr.dataset.id);
   };
 }
 
 function casoById(id) { return state.data.casos.find((x) => x.id === id); }
+
+function buildTestIndex() {
+  state.testIndex = {};
+  for (const test of state.tests) {
+    for (const caseId of test.case_ids || []) {
+      (state.testIndex[caseId] ||= []).push(test);
+    }
+  }
+}
+
+function testsForCase(id) {
+  return state.testIndex[id] || [];
+}
+
+function testAnchor(test) {
+  const label = `<span class="test-file">${esc(test.file)}:${test.line}</span> · ${esc(test.title)}`;
+  if (!test.url) {
+    return `<span class="test-unpublished" title="Test local, aún sin publicar en GitHub">${label} · sin publicar</span>`;
+  }
+  return `<a href="${esc(test.url)}" target="_blank" rel="noopener">${label}</a>`;
+}
+
+function renderCaseId(id, tests) {
+  const edited = hasEdits(id) ? ' <span class="pill run-edit" title="Campos editados">editado</span>' : "";
+  if (!tests.length) return `<b>${esc(id)}</b>${edited}`;
+  if (tests.length === 1) {
+    const test = tests[0];
+    if (test.url) {
+      return `<a class="case-id-link" href="${esc(test.url)}" target="_blank" rel="noopener" title="${esc(test.file)}:${test.line}"><b>${esc(id)}</b></a>${edited}`;
+    }
+    return `<b>${esc(id)}</b> <span class="pill run-edit" title="Test local sin publicar">sin publicar</span>${edited}`;
+  }
+  const items = tests.map((test) => `<div>${testAnchor(test)}</div>`).join("");
+  return `<details class="tests-pop"><summary><b>${esc(id)}</b> <span class="pill">${tests.length} tests</span></summary><div class="tests-pop-list">${items}</div></details>${edited}`;
+}
+
+function renderTestFilters() {
+  fillSelect($("#tests-repo"), [...new Set(state.tests.map((t) => t.repo))].sort());
+  fillSelect($("#tests-fw"), [...new Set(state.tests.map((t) => t.framework))].sort());
+}
+
+function renderTests() {
+  const q = ($("#tests-q").value || "").toLowerCase();
+  const repo = $("#tests-repo").value;
+  const framework = $("#tests-fw").value;
+  const status = $("#tests-estado").value;
+  const rows = state.tests.filter((test) => {
+    if (repo && test.repo !== repo) return false;
+    if (framework && test.framework !== framework) return false;
+    if (status === "traced" && !test.case_ids.length) return false;
+    if (status === "untraced" && test.case_ids.length) return false;
+    if (status === "unpublished" && test.published) return false;
+    if (q) {
+      const hay = `${test.case_ids.join(" ")} ${test.repo} ${test.framework} ${test.title} ${test.file}`.toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
+    return true;
+  });
+  const traced = state.tests.filter((t) => t.case_ids.length).length;
+  const published = state.tests.filter((t) => t.published).length;
+  $("#tests-count").textContent = `${rows.length} de ${state.tests.length} tests`;
+  $("#tests-stats").innerHTML = [
+    `<span class="badge"><b>${state.tests.length}</b> tests</span>`,
+    `<span class="badge"><b>${traced}</b> con ID</span>`,
+    `<span class="badge"><b>${state.tests.length - traced}</b> sin ID</span>`,
+    `<span class="badge"><b>${published}</b> publicados</span>`,
+  ].join("");
+  $("#tests-body").innerHTML = rows.map((test) => {
+    const ids = test.case_ids.length
+      ? test.case_ids.map((id) => `<b>${esc(id)}</b>`).join(" ")
+      : '<span class="muted">—</span>';
+    const file = test.url
+      ? `<a class="test-file" href="${esc(test.url)}" target="_blank" rel="noopener">${esc(test.file)}</a>`
+      : `<span class="test-file test-unpublished">${esc(test.file)} · sin publicar</span>`;
+    return `<tr>
+      <td>${ids}</td>
+      <td>${esc(test.repo)}</td>
+      <td><span class="pill">${esc(test.framework)}</span></td>
+      <td class="title">${esc(test.title)}</td>
+      <td>${file}</td>
+      <td>${test.line}</td>
+      <td>${test.url ? '<span class="pill run-ok">publicado</span>' : '<span class="pill run-edit">sin publicar</span>'}</td>
+    </tr>`;
+  }).join("");
+}
 
 function openFicha(id) {
   if (!casoById(id)) return;
@@ -213,6 +308,11 @@ function renderFicha() {
     c.historias ? `Historia ${c.historias}` : "",
     hasEdits(c.id) ? "Editada" : "",
   ].filter(Boolean).map((b) => b.startsWith("<span") ? b : `<span>${esc(b)}</span>`).join(" ");
+
+  const tests = testsForCase(c.id);
+  $("#ficha-tests").innerHTML = tests.length
+    ? `<h3>Tests que lo cubren</h3><ul class="test-list">${tests.map((test) => `<li>${testAnchor(test)}</li>`).join("")}</ul>`
+    : '<p class="muted">Sin test localizado en el código.</p>';
 
   const editing = state.editing;
   $("#ficha-fields").hidden = editing;
@@ -553,6 +653,17 @@ function wireTabs() {
     b.addEventListener("click", () => switchTab(b.dataset.tab));
   });
   $("#err-q").addEventListener("input", renderErrores);
+  $("#tests-q").addEventListener("input", renderTests);
+  ["tests-repo", "tests-fw", "tests-estado"].forEach((id) => {
+    $("#" + id).addEventListener("change", renderTests);
+  });
+  $("#tests-clear").addEventListener("click", () => {
+    $("#tests-q").value = "";
+    $("#tests-repo").value = "";
+    $("#tests-fw").value = "";
+    $("#tests-estado").value = "";
+    renderTests();
+  });
   document.addEventListener("keydown", (e) => {
     const tag = document.activeElement?.tagName;
     if (e.key === "/" && !/INPUT|SELECT|TEXTAREA/.test(tag) && !$("#ficha").open) {

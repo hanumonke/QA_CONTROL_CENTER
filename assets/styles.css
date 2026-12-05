@@ -365,3 +365,17 @@ textarea:focus-visible { outline: none; border-color: hsl(var(--ring)); box-shad
   box-shadow: 0 1px 2px hsl(240 6% 10% / .12);
 }
 @media (max-width: 640px) { .theme-switch button { padding: 0 .45rem; } }
+
+/* Inventario de tests */
+.case-id-link { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
+.tests-pop summary { cursor: pointer; }
+.tests-pop-list { display: grid; gap: .25rem; margin-top: .35rem; min-width: 280px; }
+.tests-pop-list a, .test-list a { text-decoration: underline; text-underline-offset: 2px; }
+.test-file {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: .74rem;
+}
+.test-unpublished { color: hsl(var(--muted-foreground)); }
+.ficha-tests { margin: .1rem 0 .8rem; }
+.ficha-tests h3 { margin: .2rem 0 .35rem; font-size: .85rem; }
+.test-list { margin: 0; padding-left: 1.1rem; display: grid; gap: .2rem; font-size: .8rem; }

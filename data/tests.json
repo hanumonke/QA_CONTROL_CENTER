@@ -1,0 +1,646 @@
+{
+  "generated": "2026-12-05T19:05:37+00:00",
+  "sources": [
+    {
+      "repo": "promo70-web",
+      "github": "Promo-70/promo70-web",
+      "head": "d44b0b9e357003909309c79256d3808ec8ce5a62",
+      "head_published": false,
+      "refs": [
+        "origin/feature/TG-19-casos-prueba-se-01",
+        "origin/feature/S7-prototipo-webCliente",
+        "origin/dev",
+        "origin/main"
+      ]
+    },
+    {
+      "repo": "promo70-mobile",
+      "github": "Promo-70/promo70-mobile",
+      "head": "575e384b0aee9038add9a65543d8ade06768f681",
+      "head_published": true,
+      "refs": [
+        "origin/dev",
+        "origin/main"
+      ]
+    },
+    {
+      "repo": "promo70-backend",
+      "github": "Promo-70/promo70-backend",
+      "head": "806220a706d586076036ef68d14e6feba89a8f29",
+      "head_published": true,
+      "refs": [
+        "origin/dev",
+        "origin/main"
+      ]
+    },
+    {
+      "repo": "promo70-ai",
+      "github": "Promo-70/promo70-ai",
+      "head": "39fb9c9d798ab46e8f882a47691aa73779f24643",
+      "head_published": true,
+      "refs": [
+        "origin/dev",
+        "origin/main"
+      ]
+    }
+  ],
+  "summary": {
+    "tests": 46,
+    "traced": 15,
+    "untraced": 31,
+    "cases": 18,
+    "published": 45
+  },
+  "tests": [
+    {
+      "repo": "promo70-web",
+      "framework": "playwright",
+      "file": "e2e/ui-web-001.spec.ts",
+      "line": 3,
+      "kind": "test",
+      "title": "UI-WEB-001: búsqueda por vehículo con variable determinante y precios bimonetarios",
+      "case_ids": [
+        "UI-WEB-001"
+      ],
+      "url": null,
+      "ref": null,
+      "published": false
+    },
+    {
+      "repo": "promo70-web",
+      "framework": "vitest",
+      "file": "src/shared/components/currency-amount.test.tsx",
+      "line": 6,
+      "kind": "describe",
+      "title": "CurrencyAmount (UT-WEB-002 y UT-WEB-006)",
+      "case_ids": [
+        "UT-WEB-002",
+        "UT-WEB-006"
+      ],
+      "url": "https://github.com/Promo-70/promo70-web/blob/a9c74060cdec4725f643bdb85020aca2745d7fa6/src/shared/components/currency-amount.test.tsx#L6",
+      "ref": "origin/feature/S7-prototipo-webCliente",
+      "published": true
+    },
+    {
+      "repo": "promo70-web",
+      "framework": "vitest",
+      "file": "src/shared/utils/file-validators.test.ts",
+      "line": 7,
+      "kind": "describe",
+      "title": "validateReceiptFile (UT-WEB-004)",
+      "case_ids": [
+        "UT-WEB-004"
+      ],
+      "url": "https://github.com/Promo-70/promo70-web/blob/a9c74060cdec4725f643bdb85020aca2745d7fa6/src/shared/utils/file-validators.test.ts#L7",
+      "ref": "origin/feature/S7-prototipo-webCliente",
+      "published": true
+    },
+    {
+      "repo": "promo70-web",
+      "framework": "vitest",
+      "file": "src/web/pages/assistant-page.test.tsx",
+      "line": 17,
+      "kind": "describe",
+      "title": "AssistantPage (UI-WEB-008 y RNF-09)",
+      "case_ids": [
+        "UI-WEB-008"
+      ],
+      "url": "https://github.com/Promo-70/promo70-web/blob/a9c74060cdec4725f643bdb85020aca2745d7fa6/src/web/pages/assistant-page.test.tsx#L17",
+      "ref": "origin/feature/S7-prototipo-webCliente",
+      "published": true
+    },
+    {
+      "repo": "promo70-web",
+      "framework": "vitest",
+      "file": "src/web/pages/auth-flows.test.tsx",
+      "line": 24,
+      "kind": "test",
+      "title": "UI-WEB-002: valida campos obligatorios y rechaza contraseña débil de 4 caracteres",
+      "case_ids": [
+        "UI-WEB-002"
+      ],
+      "url": "https://github.com/Promo-70/promo70-web/blob/a9c74060cdec4725f643bdb85020aca2745d7fa6/src/web/pages/auth-flows.test.tsx#L24",
+      "ref": "origin/feature/S7-prototipo-webCliente",
+      "published": true
+    },
+    {
+      "repo": "promo70-web",
+      "framework": "vitest",
+      "file": "src/web/pages/auth-flows.test.tsx",
+      "line": 55,
+      "kind": "test",
+      "title": "UI-WEB-002 / IT-PL-001: rechaza inicio de sesión sin correo confirmado (PL-001)",
+      "case_ids": [
+        "IT-PL-001",
+        "UI-WEB-002"
+      ],
+      "url": "https://github.com/Promo-70/promo70-web/blob/a9c74060cdec4725f643bdb85020aca2745d7fa6/src/web/pages/auth-flows.test.tsx#L55",
+      "ref": "origin/feature/S7-prototipo-webCliente",
+      "published": true
+    },
+    {
+      "repo": "promo70-web",
+      "framework": "vitest",
+      "file": "src/web/pages/auth-flows.test.tsx",
+      "line": 69,
+      "kind": "test",
+      "title": "UI-WEB-002 / UT-PL-010: registro con correo existente muestra el mismo mensaje neutro",
+      "case_ids": [
+        "UI-WEB-002",
+        "UT-PL-010"
+      ],
+      "url": "https://github.com/Promo-70/promo70-web/blob/a9c74060cdec4725f643bdb85020aca2745d7fa6/src/web/pages/auth-flows.test.tsx#L69",
+      "ref": "origin/feature/S7-prototipo-webCliente",
+      "published": true
+    },
+    {
+      "repo": "promo70-web",
+      "framework": "vitest",
+      "file": "src/web/pages/auth-flows.test.tsx",
+      "line": 92,
+      "kind": "test",
+      "title": "UI-WEB-003 / IT-PL-002: enlace de restablecimiento vencido muestra PL-002 y ofrece pedir uno nuevo",
+      "case_ids": [
+        "IT-PL-002",
+        "UI-WEB-003"
+      ],
+      "url": "https://github.com/Promo-70/promo70-web/blob/a9c74060cdec4725f643bdb85020aca2745d7fa6/src/web/pages/auth-flows.test.tsx#L92",
+      "ref": "origin/feature/S7-prototipo-webCliente",
+      "published": true
+    },
+    {
+      "repo": "promo70-web",
+      "framework": "vitest",
+      "file": "src/web/pages/catalog-page.test.tsx",
+      "line": 18,
+      "kind": "test",
+      "title": "UT-WEB-003: exige la variable técnica determinante y filtra por variante con la pieza de variante nula",
+      "case_ids": [
+        "UT-WEB-003"
+      ],
+      "url": "https://github.com/Promo-70/promo70-web/blob/a9c74060cdec4725f643bdb85020aca2745d7fa6/src/web/pages/catalog-page.test.tsx#L18",
+      "ref": "origin/feature/S7-prototipo-webCliente",
+      "published": true
+    },
+    {
+      "repo": "promo70-web",
+      "framework": "vitest",
+      "file": "src/web/pages/catalog-page.test.tsx",
+      "line": 60,
+      "kind": "test",
+      "title": "muestra promociones vigentes y omite promociones vencidas (IT-SC-003)",
+      "case_ids": [
+        "IT-SC-003"
+      ],
+      "url": "https://github.com/Promo-70/promo70-web/blob/a9c74060cdec4725f643bdb85020aca2745d7fa6/src/web/pages/catalog-page.test.tsx#L60",
+      "ref": "origin/feature/S7-prototipo-webCliente",
+      "published": true
+    },
+    {
+      "repo": "promo70-web",
+      "framework": "vitest",
+      "file": "src/web/pages/client-portal.test.tsx",
+      "line": 40,
+      "kind": "describe",
+      "title": "Portal Privado del Cliente (UT-WEB-001, UT-WEB-004, UI-WEB-004 a 009)",
+      "case_ids": [
+        "UI-WEB-004",
+        "UT-WEB-001",
+        "UT-WEB-004"
+      ],
+      "url": "https://github.com/Promo-70/promo70-web/blob/a9c74060cdec4725f643bdb85020aca2745d7fa6/src/web/pages/client-portal.test.tsx#L40",
+      "ref": "origin/feature/S7-prototipo-webCliente",
+      "published": true
+    },
+    {
+      "repo": "promo70-web",
+      "framework": "vitest",
+      "file": "src/web/pages/client-portal.test.tsx",
+      "line": 41,
+      "kind": "test",
+      "title": "UT-WEB-001 y UT-WEB-004: bloquea pedido con despacho sin dirección y rechaza comprobante PDF",
+      "case_ids": [
+        "UT-WEB-001",
+        "UT-WEB-004"
+      ],
+      "url": "https://github.com/Promo-70/promo70-web/blob/a9c74060cdec4725f643bdb85020aca2745d7fa6/src/web/pages/client-portal.test.tsx#L41",
+      "ref": "origin/feature/S7-prototipo-webCliente",
+      "published": true
+    },
+    {
+      "repo": "promo70-web",
+      "framework": "vitest",
+      "file": "src/web/pages/client-portal.test.tsx",
+      "line": 63,
+      "kind": "test",
+      "title": "UI-WEB-005 y UI-WEB-006: cancela pedido no verificado con confirmación y bloquea garantía vencida",
+      "case_ids": [
+        "UI-WEB-005",
+        "UI-WEB-006"
+      ],
+      "url": "https://github.com/Promo-70/promo70-web/blob/a9c74060cdec4725f643bdb85020aca2745d7fa6/src/web/pages/client-portal.test.tsx#L63",
+      "ref": "origin/feature/S7-prototipo-webCliente",
+      "published": true
+    },
+    {
+      "repo": "promo70-web",
+      "framework": "vitest",
+      "file": "src/web/pages/client-portal.test.tsx",
+      "line": 83,
+      "kind": "test",
+      "title": "UI-WEB-007: reportar pago sobre crédito registra el pago sin reducir el saldo pendiente",
+      "case_ids": [
+        "UI-WEB-007"
+      ],
+      "url": "https://github.com/Promo-70/promo70-web/blob/a9c74060cdec4725f643bdb85020aca2745d7fa6/src/web/pages/client-portal.test.tsx#L83",
+      "ref": "origin/feature/S7-prototipo-webCliente",
+      "published": true
+    },
+    {
+      "repo": "promo70-web",
+      "framework": "vitest",
+      "file": "src/web/pages/client-portal.test.tsx",
+      "line": 112,
+      "kind": "test",
+      "title": "UI-WEB-009: guarda vehículo con alias y confirma cambio de permiso de contacto con fecha/hora",
+      "case_ids": [
+        "UI-WEB-009"
+      ],
+      "url": "https://github.com/Promo-70/promo70-web/blob/a9c74060cdec4725f643bdb85020aca2745d7fa6/src/web/pages/client-portal.test.tsx#L112",
+      "ref": "origin/feature/S7-prototipo-webCliente",
+      "published": true
+    },
+    {
+      "repo": "promo70-web",
+      "framework": "vitest",
+      "file": "src/App.test.tsx",
+      "line": 24,
+      "kind": "describe",
+      "title": "Plataforma Web Cliente Karsys",
+      "case_ids": [],
+      "url": "https://github.com/Promo-70/promo70-web/blob/a9c74060cdec4725f643bdb85020aca2745d7fa6/src/App.test.tsx#L24",
+      "ref": "origin/feature/S7-prototipo-webCliente",
+      "published": true
+    },
+    {
+      "repo": "promo70-web",
+      "framework": "vitest",
+      "file": "src/App.test.tsx",
+      "line": 25,
+      "kind": "test",
+      "title": "renderiza el inicio de Karsys con tasa BCV y accesos públicos",
+      "case_ids": [],
+      "url": "https://github.com/Promo-70/promo70-web/blob/a9c74060cdec4725f643bdb85020aca2745d7fa6/src/App.test.tsx#L25",
+      "ref": "origin/feature/S7-prototipo-webCliente",
+      "published": true
+    },
+    {
+      "repo": "promo70-web",
+      "framework": "vitest",
+      "file": "src/App.test.tsx",
+      "line": 44,
+      "kind": "test",
+      "title": "redirige a iniciar sesión cuando un visitante intenta entrar a una ruta privada",
+      "case_ids": [],
+      "url": "https://github.com/Promo-70/promo70-web/blob/a9c74060cdec4725f643bdb85020aca2745d7fa6/src/App.test.tsx#L44",
+      "ref": "origin/feature/S7-prototipo-webCliente",
+      "published": true
+    },
+    {
+      "repo": "promo70-web",
+      "framework": "vitest",
+      "file": "src/shared/components/currency-amount.test.tsx",
+      "line": 7,
+      "kind": "test",
+      "title": "muestra el precio en USD, equivalente en VES redondeado y fecha de tasa BCV",
+      "case_ids": [],
+      "url": "https://github.com/Promo-70/promo70-web/blob/a9c74060cdec4725f643bdb85020aca2745d7fa6/src/shared/components/currency-amount.test.tsx#L7",
+      "ref": "origin/feature/S7-prototipo-webCliente",
+      "published": true
+    },
+    {
+      "repo": "promo70-web",
+      "framework": "vitest",
+      "file": "src/shared/components/currency-amount.test.tsx",
+      "line": 21,
+      "kind": "test",
+      "title": "oculta importes y muestra «Solicitar cotización» cuando el precio es nulo",
+      "case_ids": [],
+      "url": "https://github.com/Promo-70/promo70-web/blob/a9c74060cdec4725f643bdb85020aca2745d7fa6/src/shared/components/currency-amount.test.tsx#L21",
+      "ref": "origin/feature/S7-prototipo-webCliente",
+      "published": true
+    },
+    {
+      "repo": "promo70-web",
+      "framework": "vitest",
+      "file": "src/shared/utils/file-validators.test.ts",
+      "line": 8,
+      "kind": "test",
+      "title": "rechaza archivos en formato PDF antes de enviarlos",
+      "case_ids": [],
+      "url": "https://github.com/Promo-70/promo70-web/blob/a9c74060cdec4725f643bdb85020aca2745d7fa6/src/shared/utils/file-validators.test.ts#L8",
+      "ref": "origin/feature/S7-prototipo-webCliente",
+      "published": true
+    },
+    {
+      "repo": "promo70-web",
+      "framework": "vitest",
+      "file": "src/shared/utils/file-validators.test.ts",
+      "line": 17,
+      "kind": "test",
+      "title": "rechaza imágenes mayores a 5 MB antes de enviarlas",
+      "case_ids": [],
+      "url": "https://github.com/Promo-70/promo70-web/blob/a9c74060cdec4725f643bdb85020aca2745d7fa6/src/shared/utils/file-validators.test.ts#L17",
+      "ref": "origin/feature/S7-prototipo-webCliente",
+      "published": true
+    },
+    {
+      "repo": "promo70-web",
+      "framework": "vitest",
+      "file": "src/shared/utils/file-validators.test.ts",
+      "line": 30,
+      "kind": "test",
+      "title": "acepta imágenes JPG y PNG de hasta 5 MB",
+      "case_ids": [],
+      "url": "https://github.com/Promo-70/promo70-web/blob/a9c74060cdec4725f643bdb85020aca2745d7fa6/src/shared/utils/file-validators.test.ts#L30",
+      "ref": "origin/feature/S7-prototipo-webCliente",
+      "published": true
+    },
+    {
+      "repo": "promo70-web",
+      "framework": "vitest",
+      "file": "src/shared/utils/surface-contrast.test.ts",
+      "line": 9,
+      "kind": "describe",
+      "title": "surface-contrast",
+      "case_ids": [],
+      "url": "https://github.com/Promo-70/promo70-web/blob/a9c74060cdec4725f643bdb85020aca2745d7fa6/src/shared/utils/surface-contrast.test.ts#L9",
+      "ref": "origin/feature/S7-prototipo-webCliente",
+      "published": true
+    },
+    {
+      "repo": "promo70-web",
+      "framework": "vitest",
+      "file": "src/shared/utils/surface-contrast.test.ts",
+      "line": 17,
+      "kind": "test",
+      "title": "interpreta sintaxis rgb clásica, rgba con alfa y sintaxis moderna con barra",
+      "case_ids": [],
+      "url": "https://github.com/Promo-70/promo70-web/blob/a9c74060cdec4725f643bdb85020aca2745d7fa6/src/shared/utils/surface-contrast.test.ts#L17",
+      "ref": "origin/feature/S7-prototipo-webCliente",
+      "published": true
+    },
+    {
+      "repo": "promo70-web",
+      "framework": "vitest",
+      "file": "src/shared/utils/surface-contrast.test.ts",
+      "line": 40,
+      "kind": "test",
+      "title": "detecta si un backgroundColor computado es oscuro, claro o transparente",
+      "case_ids": [],
+      "url": "https://github.com/Promo-70/promo70-web/blob/a9c74060cdec4725f643bdb85020aca2745d7fa6/src/shared/utils/surface-contrast.test.ts#L40",
+      "ref": "origin/feature/S7-prototipo-webCliente",
+      "published": true
+    },
+    {
+      "repo": "promo70-web",
+      "framework": "vitest",
+      "file": "src/shared/utils/surface-contrast.test.ts",
+      "line": 47,
+      "kind": "test",
+      "title": "evalúa si un backgroundImage degradado es oscuro o claro",
+      "case_ids": [],
+      "url": "https://github.com/Promo-70/promo70-web/blob/a9c74060cdec4725f643bdb85020aca2745d7fa6/src/shared/utils/surface-contrast.test.ts#L47",
+      "ref": "origin/feature/S7-prototipo-webCliente",
+      "published": true
+    },
+    {
+      "repo": "promo70-web",
+      "framework": "vitest",
+      "file": "src/shared/utils/surface-contrast.test.ts",
+      "line": 66,
+      "kind": "test",
+      "title": "ignora nodos dentro del botón flotante, respeta data-kary-surface y detecta el fondo bajo capas transparentes",
+      "case_ids": [],
+      "url": "https://github.com/Promo-70/promo70-web/blob/a9c74060cdec4725f643bdb85020aca2745d7fa6/src/shared/utils/surface-contrast.test.ts#L66",
+      "ref": "origin/feature/S7-prototipo-webCliente",
+      "published": true
+    },
+    {
+      "repo": "promo70-web",
+      "framework": "vitest",
+      "file": "src/web/components/cart-toast-region.test.tsx",
+      "line": 31,
+      "kind": "describe",
+      "title": "CartToastRegion",
+      "case_ids": [],
+      "url": "https://github.com/Promo-70/promo70-web/blob/a9c74060cdec4725f643bdb85020aca2745d7fa6/src/web/components/cart-toast-region.test.tsx#L31",
+      "ref": "origin/feature/S7-prototipo-webCliente",
+      "published": true
+    },
+    {
+      "repo": "promo70-web",
+      "framework": "vitest",
+      "file": "src/web/components/cart-toast-region.test.tsx",
+      "line": 36,
+      "kind": "test",
+      "title": "muestra la notificación al agregar un repuesto con enlace directo a /carrito",
+      "case_ids": [],
+      "url": "https://github.com/Promo-70/promo70-web/blob/a9c74060cdec4725f643bdb85020aca2745d7fa6/src/web/components/cart-toast-region.test.tsx#L36",
+      "ref": "origin/feature/S7-prototipo-webCliente",
+      "published": true
+    },
+    {
+      "repo": "promo70-web",
+      "framework": "vitest",
+      "file": "src/web/components/cart-toast-region.test.tsx",
+      "line": 54,
+      "kind": "test",
+      "title": "cierra manualmente la notificación al hacer clic en Cerrar notificación",
+      "case_ids": [],
+      "url": "https://github.com/Promo-70/promo70-web/blob/a9c74060cdec4725f643bdb85020aca2745d7fa6/src/web/components/cart-toast-region.test.tsx#L54",
+      "ref": "origin/feature/S7-prototipo-webCliente",
+      "published": true
+    },
+    {
+      "repo": "promo70-web",
+      "framework": "vitest",
+      "file": "src/web/components/cart-toast-region.test.tsx",
+      "line": 66,
+      "kind": "test",
+      "title": "desaparece automáticamente después de 3800 ms",
+      "case_ids": [],
+      "url": "https://github.com/Promo-70/promo70-web/blob/a9c74060cdec4725f643bdb85020aca2745d7fa6/src/web/components/cart-toast-region.test.tsx#L66",
+      "ref": "origin/feature/S7-prototipo-webCliente",
+      "published": true
+    },
+    {
+      "repo": "promo70-web",
+      "framework": "vitest",
+      "file": "src/web/components/catalog-sort-dropdown.test.tsx",
+      "line": 5,
+      "kind": "describe",
+      "title": "CatalogSortDropdown",
+      "case_ids": [],
+      "url": "https://github.com/Promo-70/promo70-web/blob/a9c74060cdec4725f643bdb85020aca2745d7fa6/src/web/components/catalog-sort-dropdown.test.tsx#L5",
+      "ref": "origin/feature/S7-prototipo-webCliente",
+      "published": true
+    },
+    {
+      "repo": "promo70-web",
+      "framework": "vitest",
+      "file": "src/web/components/catalog-sort-dropdown.test.tsx",
+      "line": 6,
+      "kind": "test",
+      "title": "muestra la etiqueta activa y abre el menú al hacer clic",
+      "case_ids": [],
+      "url": "https://github.com/Promo-70/promo70-web/blob/a9c74060cdec4725f643bdb85020aca2745d7fa6/src/web/components/catalog-sort-dropdown.test.tsx#L6",
+      "ref": "origin/feature/S7-prototipo-webCliente",
+      "published": true
+    },
+    {
+      "repo": "promo70-web",
+      "framework": "vitest",
+      "file": "src/web/components/catalog-sort-dropdown.test.tsx",
+      "line": 26,
+      "kind": "test",
+      "title": "selecciona una opción, notifica el cambio y cierra el menú",
+      "case_ids": [],
+      "url": "https://github.com/Promo-70/promo70-web/blob/a9c74060cdec4725f643bdb85020aca2745d7fa6/src/web/components/catalog-sort-dropdown.test.tsx#L26",
+      "ref": "origin/feature/S7-prototipo-webCliente",
+      "published": true
+    },
+    {
+      "repo": "promo70-web",
+      "framework": "vitest",
+      "file": "src/web/components/catalog-sort-dropdown.test.tsx",
+      "line": 38,
+      "kind": "test",
+      "title": "cierra el menú con Escape y al hacer clic fuera",
+      "case_ids": [],
+      "url": "https://github.com/Promo-70/promo70-web/blob/a9c74060cdec4725f643bdb85020aca2745d7fa6/src/web/components/catalog-sort-dropdown.test.tsx#L38",
+      "ref": "origin/feature/S7-prototipo-webCliente",
+      "published": true
+    },
+    {
+      "repo": "promo70-web",
+      "framework": "vitest",
+      "file": "src/web/context/client-session-context.test.tsx",
+      "line": 53,
+      "kind": "describe",
+      "title": "ClientSessionProvider (persistencia localStorage)",
+      "case_ids": [],
+      "url": "https://github.com/Promo-70/promo70-web/blob/a9c74060cdec4725f643bdb85020aca2745d7fa6/src/web/context/client-session-context.test.tsx#L53",
+      "ref": "origin/feature/S7-prototipo-webCliente",
+      "published": true
+    },
+    {
+      "repo": "promo70-web",
+      "framework": "vitest",
+      "file": "src/web/context/client-session-context.test.tsx",
+      "line": 58,
+      "kind": "test",
+      "title": "persiste cuentas registradas, sesión activa y carrito tras recargar",
+      "case_ids": [],
+      "url": "https://github.com/Promo-70/promo70-web/blob/a9c74060cdec4725f643bdb85020aca2745d7fa6/src/web/context/client-session-context.test.tsx#L58",
+      "ref": "origin/feature/S7-prototipo-webCliente",
+      "published": true
+    },
+    {
+      "repo": "promo70-web",
+      "framework": "vitest",
+      "file": "src/web/pages/assistant-page.test.tsx",
+      "line": 18,
+      "kind": "test",
+      "title": "muestra candidatos etiquetados como sugerencia asistida con fuente y precios USD/VES",
+      "case_ids": [],
+      "url": "https://github.com/Promo-70/promo70-web/blob/a9c74060cdec4725f643bdb85020aca2745d7fa6/src/web/pages/assistant-page.test.tsx#L18",
+      "ref": "origin/feature/S7-prototipo-webCliente",
+      "published": true
+    },
+    {
+      "repo": "promo70-web",
+      "framework": "vitest",
+      "file": "src/web/pages/assistant-page.test.tsx",
+      "line": 34,
+      "kind": "test",
+      "title": "muestra advertencia de revisión preventiva cuando la confianza está entre 0,50 y 0,70",
+      "case_ids": [],
+      "url": "https://github.com/Promo-70/promo70-web/blob/a9c74060cdec4725f643bdb85020aca2745d7fa6/src/web/pages/assistant-page.test.tsx#L34",
+      "ref": "origin/feature/S7-prototipo-webCliente",
+      "published": true
+    },
+    {
+      "repo": "promo70-web",
+      "framework": "vitest",
+      "file": "src/web/pages/assistant-page.test.tsx",
+      "line": 47,
+      "kind": "test",
+      "title": "muestra «No hay respaldo suficiente» sin botón de compra directa en abstención",
+      "case_ids": [],
+      "url": "https://github.com/Promo-70/promo70-web/blob/a9c74060cdec4725f643bdb85020aca2745d7fa6/src/web/pages/assistant-page.test.tsx#L47",
+      "ref": "origin/feature/S7-prototipo-webCliente",
+      "published": true
+    },
+    {
+      "repo": "promo70-web",
+      "framework": "vitest",
+      "file": "src/web/pages/assistant-page.test.tsx",
+      "line": 63,
+      "kind": "test",
+      "title": "ofrece búsqueda convencional inmediata cuando el servicio de IA está caído",
+      "case_ids": [],
+      "url": "https://github.com/Promo-70/promo70-web/blob/a9c74060cdec4725f643bdb85020aca2745d7fa6/src/web/pages/assistant-page.test.tsx#L63",
+      "ref": "origin/feature/S7-prototipo-webCliente",
+      "published": true
+    },
+    {
+      "repo": "promo70-web",
+      "framework": "vitest",
+      "file": "src/web/pages/catalog-page.test.tsx",
+      "line": 68,
+      "kind": "test",
+      "title": "permite buscar por código alterno normalizado y maneja código inexistente sin error",
+      "case_ids": [],
+      "url": "https://github.com/Promo-70/promo70-web/blob/a9c74060cdec4725f643bdb85020aca2745d7fa6/src/web/pages/catalog-page.test.tsx#L68",
+      "ref": "origin/feature/S7-prototipo-webCliente",
+      "published": true
+    },
+    {
+      "repo": "promo70-web",
+      "framework": "vitest",
+      "file": "src/web/pages/part-detail-page.test.tsx",
+      "line": 23,
+      "kind": "describe",
+      "title": "PartDetailPage (Ficha del repuesto y Solicitud de cotización)",
+      "case_ids": [],
+      "url": "https://github.com/Promo-70/promo70-web/blob/a9c74060cdec4725f643bdb85020aca2745d7fa6/src/web/pages/part-detail-page.test.tsx#L23",
+      "ref": "origin/feature/S7-prototipo-webCliente",
+      "published": true
+    },
+    {
+      "repo": "promo70-web",
+      "framework": "vitest",
+      "file": "src/web/pages/part-detail-page.test.tsx",
+      "line": 24,
+      "kind": "test",
+      "title": "muestra la ficha completa del repuesto y permite generar una cotización simulada",
+      "case_ids": [],
+      "url": "https://github.com/Promo-70/promo70-web/blob/a9c74060cdec4725f643bdb85020aca2745d7fa6/src/web/pages/part-detail-page.test.tsx#L24",
+      "ref": "origin/feature/S7-prototipo-webCliente",
+      "published": true
+    },
+    {
+      "repo": "promo70-web",
+      "framework": "vitest",
+      "file": "src/web/pages/part-detail-page.test.tsx",
+      "line": 64,
+      "kind": "test",
+      "title": "abre el formulario de cotización automáticamente cuando la ruta incluye ?cotizar=1",
+      "case_ids": [],
+      "url": "https://github.com/Promo-70/promo70-web/blob/a9c74060cdec4725f643bdb85020aca2745d7fa6/src/web/pages/part-detail-page.test.tsx#L64",
+      "ref": "origin/feature/S7-prototipo-webCliente",
+      "published": true
+    }
+  ]
+}

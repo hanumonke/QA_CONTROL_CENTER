@@ -11,6 +11,7 @@ Webapp estática para llevar el control de las pruebas: filtra los 172 casos de 
 - **Trazabilidad**: para cualquier código (historia, RF, RNF, RN, CU, prueba, error) muestra sus relaciones entrantes y salientes; cada nodo es navegable.
 - **Errores**: los 21 códigos `ERR-*` con su mensaje propuesto.
 - **Registro de corrida**: alta de ejecuciones (run_id, fecha, SHA, entorno, CAT-S1, resultado, defecto, evidencia) guardadas en el navegador; la tabla de casos marca OK/FAIL por prueba y exporta a `.docx` y JSON.
+- **Tests**: inventario de los archivos de prueba de los repos, con enlace al código en GitHub y cruce contra los casos de la matriz. Un solo test abre el archivo; varios se agrupan en un desplegable.
 - **Exportación a `.docx`** con el mismo estilo de los documentos de Entrega final: Arial 11 pt, A4 con márgenes de 1", títulos de 18/16/12 pt, tablas con encabezado `#e8f0f5` y pie de página con numeración.
 - **Temas**: claro, oscuro y sepia, con selector en el encabezado y preferencia recordada.
 
@@ -41,10 +42,20 @@ Webapp estática para llevar el control de las pruebas: filtra los 172 casos de 
 3. Cada campo modificado genera una entrada con fecha, valor anterior y nuevo en **Trazabilidad de cambios**. **«Restaurar original»** revierte la ficha y también deja constancia.
 4. **Exportar JSON / .docx** guarda la bitácora; **Importar JSON** la restaura en otro navegador o equipo.
 
-### 6. Consultar un error
+### 6. Inventario de tests
+- Pestaña **Tests**: lista repo, framework, ID(s) de caso, archivo y línea. El enlace abre el código en GitHub; si el test aún no está publicado, se marca **sin publicar**.
+- Regenera el inventario tras cambios en los repos:
+
+```bash
+python3 tools/build_tests.py
+```
+
+El script lee `../code/promo70-*`, busca la rama publicada de cada archivo y escribe `data/tests.json`. Un test sin ID de caso aparece como no trazado.
+
+### 7. Consultar un error
 - Pestaña **Errores**: busca por código, significado o mensaje; muestra qué pruebas usan cada `ERR-*`.
 
-### 7. Cambiar el tema
+### 8. Cambiar el tema
 - En el encabezado elige **Claro**, **Oscuro** o **Sepia**. La preferencia se guarda en el navegador.
 
 Sin build ni dependencias instaladas: HTML + JS + Mermaid y `docx` desde CDN.
@@ -56,8 +67,10 @@ index.html            app estática
 assets/app.js         lógica (filtros, trazabilidad, diagramas, registro, .docx)
 assets/styles.css     estilos
 data/matriz.json      datos generados desde los xlsx
+data/tests.json       inventario de tests y enlaces al código
 source/*.xlsx         fuente de verdad (matriz v2 + catálogo de errores)
 tools/build_data.py   xlsx → data/matriz.json
+tools/build_tests.py  repos → data/tests.json
 .github/workflows/    publicación automática en GitHub Pages
 ```
 

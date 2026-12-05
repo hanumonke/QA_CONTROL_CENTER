@@ -23,6 +23,7 @@
     <div class="header-actions">
       <nav class="tabs" aria-label="Secciones">
         <button class="tab" data-tab="casos" aria-current="page">Casos de prueba</button>
+        <button class="tab" data-tab="tests">Tests</button>
         <button class="tab" data-tab="traz">Trazabilidad</button>
         <button class="tab" data-tab="errores">Errores</button>
         <button class="tab" data-tab="corrida">Registro de corrida</button>
@@ -62,6 +63,35 @@
             </tr>
           </thead>
           <tbody id="casos-body"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="tab-tests" hidden>
+      <div id="tests-stats" class="stats"></div>
+      <div class="filters">
+        <label class="grow">Buscar
+          <input id="tests-q" type="search" placeholder="ID, archivo o nombre…">
+        </label>
+        <label>Repo <select id="tests-repo"></select></label>
+        <label>Framework <select id="tests-fw"></select></label>
+        <label>Estado
+          <select id="tests-estado">
+            <option value="">Todos</option>
+            <option value="traced">Con ID</option>
+            <option value="untraced">Sin ID</option>
+            <option value="unpublished">Sin publicar</option>
+          </select>
+        </label>
+        <button id="tests-clear" class="ghost" type="button">Limpiar</button>
+        <span id="tests-count" class="muted"></span>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>ID(s)</th><th>Repo</th><th>Framework</th><th>Test</th><th>Archivo</th><th>Línea</th><th>Estado</th></tr>
+          </thead>
+          <tbody id="tests-body"></tbody>
         </table>
       </div>
     </section>
@@ -176,6 +206,7 @@
     <form method="dialog" class="ficha-close"><button class="ghost" aria-label="Cerrar">Cerrar</button></form>
     <h2 id="ficha-title"></h2>
     <div id="ficha-badges" class="badges"></div>
+    <div id="ficha-tests" class="ficha-tests"></div>
     <div class="ficha-grid">
       <div>
         <h3>Ficha</h3>
