@@ -746,14 +746,19 @@ function para(text, opts = {}) {
 }
 
 function heading(level, text) {
-  const { Paragraph, TextRun, HeadingLevel } = docxLib();
-  return new Paragraph({ heading: level || HeadingLevel.HEADING_1, children: [new TextRun({ text: String(text ?? "") })] });
+  const { Paragraph, TextRun } = docxLib();
+  const size = level === 2 ? 32 : level === 3 ? 24 : 36;
+  return new Paragraph({
+    spacing: { before: size === 36 ? 360 : size === 32 ? 280 : 200, after: 120 },
+    keepNext: true,
+    children: [new TextRun({ text: String(text ?? ""), font: DOCX_FONT, size, color: "000000" })],
+  });
 }
 
 function identityBlock() {
   const { AlignmentType } = docxLib();
   return para("EQUIPO PROMO 70 · SISTEMAS DE INFORMACIÓN — SI-10254 · LAPSO 2026-II", {
-    run: { size: 18, color: "666666" },
+    run: { size: 21, color: "666666" },
     para: { alignment: AlignmentType.CENTER, spacing: { after: 60 } },
   });
 }
@@ -797,17 +802,6 @@ function buildDoc(children) {
           paragraph: { spacing: { line: 276, after: 120 } },
         },
       },
-      paragraphStyles: [
-        { id: "Heading1", name: "Heading 1", basedOn: "Normal", next: "Normal", quickFormat: true,
-          run: { font: DOCX_FONT, size: 36, bold: false, color: "000000" },
-          paragraph: { spacing: { before: 360, after: 120 }, keepNext: true, outlineLevel: 0 } },
-        { id: "Heading2", name: "Heading 2", basedOn: "Normal", next: "Normal", quickFormat: true,
-          run: { font: DOCX_FONT, size: 32, bold: false, color: "000000" },
-          paragraph: { spacing: { before: 280, after: 120 }, keepNext: true, outlineLevel: 1 } },
-        { id: "Heading3", name: "Heading 3", basedOn: "Normal", next: "Normal", quickFormat: true,
-          run: { font: DOCX_FONT, size: 24, bold: false, color: "000000" },
-          paragraph: { spacing: { before: 200, after: 120 }, keepNext: true, outlineLevel: 2 } },
-      ],
     },
     sections: [{
       properties: {
@@ -842,10 +836,10 @@ async function exportFicha() {
   const c = casoById(state.ficha);
   if (!c) return;
   try {
-    const { Packer, HeadingLevel } = docxLib();
+    const { Packer } = docxLib();
     const children = [
       ...titleBlock("Anexo QA · Ficha de caso de prueba", `${c.id} · ${c.titulo}`),
-      heading(HeadingLevel.HEADING_1, "1. Identificación"),
+      heading(1, "1. Identificación"),
       para(`Nivel ${c.nivel} · ${c.componente} · ${c.modalidad} · Prioridad ${c.prioridad} · Estado ${c.estado}`,
         { run: { size: 20, color: "666666" }, para: { spacing: { after: 160 } } }),
       dataTable([
@@ -855,31 +849,13 @@ async function exportFicha() {
         ["Origen de la relación", c.origen_relacion], ["Responsable", c.responsable],
         ["Tipo de ejecución", c.tipo_ejecucion], ["Fuente", c.fuente],
       ], [28, 72]),
-      heading(HeadingLevel.HEADING_1, "2. Precondiciones"),
+      heading(1, "2. Precondiciones"),
       para(c.precondiciones || "—"),
-      heading(HeadingLevel.HEADING_1, "3. Pasos y datos"),
+      heading(1, "3. Pasos y datos"),
       ...pasosLista(c),
-      heading(HeadingLevel.HEADING_1, "4. Resultado esperado"),
+      heading(1, "4. Resultado esperado"),
       para(c.resultado || "—"),
     ];
-
-    const runs = loadRuns().filter((r) => r.caso === c.id);
-    if (runs.length) {
-      children.push(heading(HeadingLevel.HEADING_1, "5. Corridas registradas"));
-      children.push(dataTable([
-        ["run_id", "Fecha", "Entorno", "SHA", "CAT-S1", "Resultado", "Defecto", "Evidencia"],
-        ...runs.map((r) => [r.run_id, r.fecha, r.entorno, r.sha, r.cat, r.resultado, r.defecto, r.evidencia]),
-      ], [14, 11, 10, 13, 10, 10, 12, 20]));
-    }
-
-    const changes = loadLog().filter((e) => e.caso === c.id);
-    if (changes.length) {
-      children.push(heading(HeadingLevel.HEADING_1, "6. Trazabilidad de cambios"));
-      children.push(dataTable([
-        ["Fecha", "Campo", "Antes", "Después", "Autor"],
-        ...changes.slice(0, 40).map((e) => [formatTs(e.ts), e.campo, short(e.antes, 80), short(e.despues, 80), e.autor || "—"]),
-      ], [16, 18, 26, 26, 14]));
-    }
 
     const blob = await Packer.toBlob(buildDoc(children));
     download(blob, `${c.id}_ficha.docx`);
@@ -892,10 +868,10 @@ async function exportRegistro() {
   const runs = loadRuns();
   if (!runs.length) { alert("No hay corridas registradas."); return; }
   try {
-    const { Packer, HeadingLevel } = docxLib();
+    const { Packer } = docxLib();
     const children = [
       ...titleBlock("Registro de corrida · QA", `Generado ${new Date().toLocaleString("es-VE")} · ${runs.length} corridas`),
-      heading(HeadingLevel.HEADING_1, "1. Corridas"),
+      heading(1, "1. Corridas"),
       dataTable([
         ["run_id", "Fecha", "Caso", "Entorno", "SHA", "CAT-S1", "Resultado", "Defecto", "Evidencia"],
         ...runs.map((r) => [r.run_id, r.fecha, r.caso, r.entorno, r.sha, r.cat, r.resultado, r.defecto, r.evidencia]),
@@ -912,10 +888,10 @@ async function exportCambios() {
   const log = loadLog();
   if (!log.length) { alert("No hay cambios registrados."); return; }
   try {
-    const { Packer, HeadingLevel } = docxLib();
+    const { Packer } = docxLib();
     const children = [
       ...titleBlock("Trazabilidad de cambios · QA", `Generado ${new Date().toLocaleString("es-VE")} · ${log.length} cambios`),
-      heading(HeadingLevel.HEADING_1, "1. Cambios"),
+      heading(1, "1. Cambios"),
       dataTable([
         ["Fecha", "Caso", "Campo", "Antes", "Después", "Autor"],
         ...log.map((e) => [formatTs(e.ts), e.caso, e.campo, short(e.antes, 90), short(e.despues, 90), e.autor || "—"]),
