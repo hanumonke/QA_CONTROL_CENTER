@@ -35,6 +35,7 @@
         <label>Modalidad <select id="f-modalidad"></select></label>
         <label>Estado <select id="f-estado"></select></label>
         <label>Épica <select id="f-epica"></select></label>
+        <label>Corrida <select id="f-corrida"><option value="">Todas</option><option value="OK">Con OK</option><option value="FAIL">Con FAIL</option><option value="none">Sin correr</option></select></label>
         <button id="f-clear" class="ghost" type="button">Limpiar</button>
       </div>
       <p id="casos-count" class="muted"></p>
@@ -43,7 +44,7 @@
           <thead>
             <tr>
               <th>ID</th><th>Nivel</th><th>Épica</th><th>Título</th>
-              <th>Componente</th><th>Prioridad</th><th>Modalidad</th><th>Estado</th><th>Historia(s)</th>
+              <th>Componente</th><th>Prioridad</th><th>Modalidad</th><th>Estado</th><th>Corrida</th><th>Historia(s)</th>
             </tr>
           </thead>
           <tbody id="casos-body"></tbody>
@@ -139,7 +140,7 @@
         <h3>Ficha</h3>
         <dl id="ficha-fields"></dl>
         <h3>Pasos y datos</h3>
-        <p id="ficha-pasos" class="pre"></p>
+        <div id="ficha-pasos" class="pre"></div>
       </div>
       <div>
         <h3>Diagrama de flujo</h3>

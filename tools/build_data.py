@@ -9,6 +9,10 @@ import openpyxl
 ROOT = Path(__file__).resolve().parent.parent
 SOURCE = ROOT / "source"
 OUT = ROOT / "data" / "matriz.json"
+EPIC_COLORS = {
+    "SE": "#1f77b4", "GC": "#2ca02c", "SC": "#ff7f0e",
+    "AF": "#9467bd", "TH": "#8c564b", "PL": "#7f7f7f",
+}
 
 SHEETS = {
     "epicas": (
@@ -144,6 +148,9 @@ def main():
     catalogo = openpyxl.load_workbook(SOURCE / "Catalogo_Errores_QA_v1.xlsx", read_only=True)
     data["errores"] = read_table(catalogo["Catálogo"], ERRORES)
 
+    for epica in data["epicas"]:
+        epica["color"] = EPIC_COLORS.get(epica["codigo"], "#7f7f7f")
+    data["meta"]["epic_colors"] = EPIC_COLORS
     data["meta"]["counts"] = {key: len(value) for key, value in data.items() if isinstance(value, list)}
 
     OUT.parent.mkdir(parents=True, exist_ok=True)

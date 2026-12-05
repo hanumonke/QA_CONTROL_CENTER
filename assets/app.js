@@ -4,6 +4,28 @@ const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => (
 ));
 
 const RUN_KEY = "promo70-qa-run-v1";
+
+function epicColor(code) {
+  return (state.data?.meta?.epic_colors || {})[code] || "#7f7f7f";
+}
+function epicOfCode(code) {
+  const m = String(code || "").match(/(?:^|[-_])(SE|GC|SC|AF|TH|PL)(?:[-_]|$)/);
+  return m ? m[1] : null;
+}
+function epicChip(code) {
+  if (!code || code === "—") return "";
+  return String(code).split(/,\s*/).filter(Boolean).map((c) =>
+    `<span class="epic" style="--epic:${epicColor(c)}">${esc(c)}</span>`).join(" ");
+}
+function dotFor(code) {
+  const e = epicOfCode(code);
+  return e ? `<span class="dot" style="--epic:${epicColor(e)}"></span>` : "";
+}
+function runStatusMap() {
+  const map = {};
+  for (const r of loadRuns()) if (!map[r.caso]) map[r.caso] = r;
+  return map;
+}
 const state = { data: null, index: {}, edges: { out: {}, in: {} }, ficha: null };
 
 init();
@@ -61,11 +83,16 @@ function renderFilters() {
     counts[c.nivel] = (counts[c.nivel] || 0) + 1;
     mod[c.modalidad] = (mod[c.modalidad] || 0) + 1;
   }
+  const legend = state.data.epicas
+    .map((e) => `<span class="epic" style="--epic:${esc(e.color || epicColor(e.codigo))}" title="${esc(e.epica)}">${esc(e.codigo)}</span>`)
+    .join("");
   $("#stats").innerHTML = [
-    `<span><b>${state.data.casos.length}</b> casos</span>`,
-    ...Object.entries(counts).map(([k, v]) => `<span>${esc(k)} <b>${v}</b></span>`),
-    ...Object.entries(mod).map(([k, v]) => `<span>${esc(k)} <b>${v}</b></span>`),
-    `<span><b>${state.data.relaciones.length}</b> relaciones</span>`,
+    `<span class="badge"><b>${state.data.casos.length}</b> casos</span>`,
+    ...Object.entries(counts).map(([k, v]) => `<span class="badge">${esc(k)} <b>${v}</b></span>`),
+    ...Object.entries(mod).map(([k, v]) => `<span class="badge">${esc(k)} <b>${v}</b></span>`),
+    `<span class="badge"><b>${state.data.relaciones.length}</b> relaciones</span>`,
+    `<span class="legend-sep">Épicas</span>`,
+    legend,
   ].join("");
 }
 
@@ -75,9 +102,11 @@ function wireFilters() {
   for (const [id, key] of Object.entries(map)) {
     $("#" + id).addEventListener("change", () => renderCasos());
   }
+  $("#f-corrida").addEventListener("change", renderCasos);
   $("#f-clear").addEventListener("click", () => {
     $("#f-q").value = "";
     for (const id of Object.keys(map)) $("#" + id).value = "";
+    $("#f-corrida").value = "";
     renderCasos();
   });
 }
@@ -89,8 +118,14 @@ function filteredCasos() {
     prioridad: $("#f-prioridad").value, modalidad: $("#f-modalidad").value,
     estado: $("#f-estado").value, epica: $("#f-epica").value,
   };
+  const rc = $("#f-corrida").value;
+  const stMap = rc ? runStatusMap() : null;
   return state.data.casos.filter((c) => {
     for (const [k, v] of Object.entries(f)) if (v && c[k] !== v) return false;
+    if (rc) {
+      const st = stMap[c.id];
+      if (rc === "none" ? st : (!st || st.resultado !== rc)) return false;
+    }
     if (q) {
       const hay = `${c.id} ${c.titulo} ${c.pasos} ${c.resultado} ${c.historias} ${c.componente}`.toLowerCase();
       if (!hay.includes(q)) return false;
@@ -101,19 +136,27 @@ function filteredCasos() {
 
 function renderCasos() {
   const rows = filteredCasos();
-  $("#casos-count").textContent = `${rows.length} de ${state.data.casos.length} casos`;
-  $("#casos-body").innerHTML = rows.map((c) => `
+  const stMap = runStatusMap();
+  $("#casos-count").textContent = `${rows.length} de ${state.data.casos.length} casos · pulsa / para buscar`;
+  $("#casos-body").innerHTML = rows.map((c) => {
+    const st = stMap[c.id];
+    const corrida = st
+      ? `<span class="pill run-${esc(st.resultado.toLowerCase())}" title="${esc(st.run_id)} · ${esc(st.fecha)}">${esc(st.resultado)}</span>`
+      : '<span class="muted">—</span>';
+    return `
     <tr data-id="${esc(c.id)}" title="Abrir ficha">
       <td><b>${esc(c.id)}</b></td>
       <td><span class="pill nivel-${esc(c.nivel)}">${esc(c.nivel)}</span></td>
-      <td>${esc(c.epica)}</td>
+      <td>${epicChip(c.epica)}</td>
       <td class="title">${esc(c.titulo)}</td>
       <td>${esc(c.componente)}</td>
       <td>${esc(c.prioridad)}</td>
       <td>${esc(c.modalidad)}</td>
       <td>${esc(c.estado)}</td>
+      <td>${corrida}</td>
       <td>${esc(c.historias)}</td>
-    </tr>`).join("");
+    </tr>`;
+  }).join("");
   $("#casos-body").onclick = (e) => {
     const tr = e.target.closest("tr");
     if (tr) openFicha(tr.dataset.id);
@@ -126,9 +169,10 @@ function openFicha(id) {
   state.ficha = c;
   $("#ficha-title").textContent = `${c.id} · ${c.titulo}`;
   $("#ficha-badges").innerHTML = [
-    `Nivel ${c.nivel}`, c.componente, c.modalidad, `Prioridad ${c.prioridad}`,
-    `Estado ${c.estado}`, `Épica ${c.epica}`, c.historias ? `Historia ${c.historias}` : "",
-  ].filter(Boolean).map((b) => `<span>${esc(b)}</span>`).join("");
+    epicChip(c.epica), `Nivel ${c.nivel}`, c.componente, c.modalidad,
+    `Prioridad ${c.prioridad}`, `Estado ${c.estado}`,
+    c.historias ? `Historia ${c.historias}` : "",
+  ].filter(Boolean).map((b) => b.startsWith("<span") ? b : `<span>${esc(b)}</span>`).join(" ");
 
   const fields = [
     ["Precondiciones", c.precondiciones], ["Resultado esperado", c.resultado],
@@ -137,8 +181,13 @@ function openFicha(id) {
     ["Origen relación", c.origen_relacion], ["Responsable", c.responsable],
     ["Tipo de ejecución", c.tipo_ejecucion], ["Fuente", c.fuente], ["Motivo", c.motivo],
   ].filter(([, v]) => v && v !== "—");
-  $("#ficha-fields").innerHTML = fields.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join("");
-  $("#ficha-pasos").textContent = c.pasos || "—";
+  $("#ficha-fields").innerHTML = fields
+    .map(([k, v]) => `<dt>${esc(k)}</dt><dd>${k === "Épica" ? epicChip(v) : esc(v)}</dd>`).join("");
+  const pasos = String(c.pasos || "").replace(/\s+/g, " ").trim();
+  const partes = pasos.split(/(?=\b\d+[.)]\s)/).map((x) => x.replace(/^\s*\d+[.)]\s*/, "").trim()).filter(Boolean);
+  $("#ficha-pasos").innerHTML = partes.length > 1
+    ? `<ol class="steps">${partes.map((x) => `<li>${esc(x)}</li>`).join("")}</ol>`
+    : esc(c.pasos || "—");
 
   $("#ficha-diagram").innerHTML = '<p class="muted">Generando diagrama…</p>';
   renderDiagram(c, $("#ficha-diagram"));
@@ -255,6 +304,16 @@ function entityTitle(ent) {
   return `${r.id || r.codigo || ""} · ${main}`;
 }
 
+const FIELD_LABELS = {
+  prioridad: "Prioridad", componentes: "Componentes", ia: "Usa IA", proceso: "Proceso",
+  rf: "RF", rnf: "RNF", rn: "RN", cobertura: "Cobertura", estado: "Estado",
+  atributo: "Atributo", iso: "ISO/IEC 25010", area: "Área", tipo: "Tipo",
+  colision: "Colisión con", usa: "Dónde se usa", estado_mensaje: "Estado del mensaje",
+  mensaje: "Mensaje propuesto", nota: "Nota", atiende: "Atiende",
+  gestion: "Gestión", origen_tipo: "Origen", fuente: "Fuente",
+};
+const HIDDEN_FIELDS = new Set(["n_ac", "ut", "it", "ui", "nf", "total", "n_historias", "n_pruebas", "historias", "pruebas", "id", "codigo", "codigo_original", "pasos", "precondiciones", "narrativa", "enunciado", "criterio", "regla", "requisito", "caso", "significado", "titulo", "epica", "problema"]);
+
 function showTraz(raw) {
   const code = String(raw || "").trim();
   if (!code) return;
@@ -268,22 +327,21 @@ function showTraz(raw) {
   }
   const tipo = ent ? ent.tipo : "Código";
   const rec = ent ? ent.rec : {};
-  const skip = new Set(["id", "codigo", "codigo_original", "pasos", "precondiciones", "narrativa", "enunciado", "criterio", "regla", "requisito", "caso", "significado", "titulo", "epica", "problema"]);
   const detail = Object.entries(rec)
-    .filter(([k, v]) => !skip.has(k) && v !== "" && v !== "—" && v !== null)
-    .map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join("");
+    .filter(([k, v]) => !HIDDEN_FIELDS.has(k) && v !== "" && v !== "—" && v !== null)
+    .map(([k, v]) => `<dt>${esc(FIELD_LABELS[k] || k)}</dt><dd>${esc(v)}</dd>`).join("");
 
   const rowOut = (r) => `<tr>
     <td>${esc(r.relacion)}</td><td>${esc(r.destino_tipo)}</td>
-    <td><button class="link" data-code="${esc(r.destino)}">${esc(r.destino)}</button></td>
+    <td><button class="link" data-code="${esc(r.destino)}">${dotFor(r.destino)}${esc(r.destino)}</button></td>
     <td class="muted">${esc(r.origen_relacion)}</td></tr>`;
   const rowIn = (r) => `<tr>
     <td>${esc(r.origen_tipo)}</td>
-    <td><button class="link" data-code="${esc(r.origen)}">${esc(r.origen)}</button></td>
+    <td><button class="link" data-code="${esc(r.origen)}">${dotFor(r.origen)}${esc(r.origen)}</button></td>
     <td>${esc(r.relacion)}</td><td class="muted">${esc(r.origen_relacion)}</td></tr>`;
 
   box.innerHTML = `
-    <div class="badges"><span>${esc(tipo)}</span></div>
+    <div class="badges"><span>${esc(tipo)}</span>${epicChip(rec.epica)}</div>
     <h2>${esc(ent ? entityTitle(ent) : code)}</h2>
     ${detail ? `<dl class="entity">${detail}</dl>` : ""}
     <h3>Se relaciona con (${out.length})</h3>
@@ -322,6 +380,14 @@ function wireTabs() {
     b.addEventListener("click", () => switchTab(b.dataset.tab));
   });
   $("#err-q").addEventListener("input", renderErrores);
+  document.addEventListener("keydown", (e) => {
+    const tag = document.activeElement?.tagName;
+    if (e.key === "/" && !/INPUT|SELECT|TEXTAREA/.test(tag) && !$("#ficha").open) {
+      e.preventDefault();
+      switchTab("casos");
+      $("#f-q").focus();
+    }
+  });
 }
 
 function today() { return new Date().toISOString().slice(0, 10); }
@@ -363,6 +429,7 @@ function renderRuns() {
     runs2.splice(Number(b.dataset.del), 1);
     saveRuns(runs2);
     renderRuns();
+    renderCasos();
   };
 }
 
@@ -379,10 +446,15 @@ function wireRuns() {
       evidencia: $("#run-evidencia").value.trim(), notas: $("#run-notas").value.trim(),
     };
     if (!entry.caso) return;
+    if (!state.index[entry.caso]) {
+      alert(`«${entry.caso}» no está en la matriz. Revisa el ID e inténtalo de nuevo.`);
+      return;
+    }
     const runs = loadRuns();
     runs.unshift(entry);
     saveRuns(runs);
     renderRuns();
+    renderCasos();
     $("#run-defecto").value = "";
     $("#run-evidencia").value = "";
     $("#run-notas").value = "";

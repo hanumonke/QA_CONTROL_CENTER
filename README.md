@@ -1,17 +1,41 @@
 # QA Control Center · Promo 70
 
-Webapp estática para llevar el control de las pruebas: filtra los 172 casos de la matriz de trazabilidad, navega las relaciones entre códigos, genera fichas con diagramas de flujo y registra las corridas.
+Webapp estática para llevar el control de las pruebas: filtra los 172 casos de la matriz de trazabilidad, navega las relaciones entre códigos, genera fichas con diagramas de flujo y registra las corridas con estado OK/FAIL por prueba.
 
 **En línea:** https://hanumonke.github.io/QA_CONTROL_CENTER/
 
 ## Qué incluye
 
-- **Casos de prueba**: filtros por texto, nivel (UT/IT/UI/NF), componente, prioridad, modalidad, estado y épica.
-- **Ficha por caso**: precondiciones, pasos, resultado esperado y diagrama de flujo generado desde los pasos.
+- **Casos de prueba**: filtros por texto, nivel (UT/IT/UI/NF), componente, prioridad, modalidad, estado, épica y estado de corrida. Cada épica usa el color de Taiga (SE, GC, SC, AF, TH, PL).
+- **Ficha por caso**: precondiciones, pasos numerados, resultado esperado y diagrama de flujo generado desde los pasos.
 - **Trazabilidad**: para cualquier código (historia, RF, RNF, RN, CU, prueba, error) muestra sus relaciones entrantes y salientes; cada nodo es navegable.
 - **Errores**: los 21 códigos `ERR-*` con su mensaje propuesto.
-- **Registro de corrida**: alta de ejecuciones (run_id, fecha, SHA, entorno, CAT-S1, resultado, defecto, evidencia) guardadas en el navegador; exportación a `.docx` y JSON.
+- **Registro de corrida**: alta de ejecuciones (run_id, fecha, SHA, entorno, CAT-S1, resultado, defecto, evidencia) guardadas en el navegador; la tabla de casos marca OK/FAIL por prueba y exporta a `.docx` y JSON.
 - **Exportación de fichas** a `.docx`, formato Anexo QA.
+
+## Cómo usarla (paso a paso)
+
+### 1. Elegir qué vas a probar
+1. Abre la app y usa los filtros de **Casos de prueba**: texto (ID, título, pasos), nivel (UT/IT/UI/NF), componente, prioridad, modalidad, estado o épica. El contador indica cuántos quedan.
+2. Pulsa `/` en cualquier momento para saltar al buscador.
+3. La columna **Corrida** muestra el último resultado (`OK`/`FAIL`) de cada prueba; el filtro **Corrida** permite ver «Sin correr», «Con OK» o «Con FAIL».
+
+### 2. Preparar la corrida de un caso
+1. Haz clic en la fila: se abre la **ficha** con precondiciones, pasos y resultado esperado, y el **diagrama de flujo** generado desde los pasos.
+2. Pulsa **«Exportar ficha .docx»** para el formato Anexo QA del entregable.
+3. Pulsa **«Ver trazabilidad»** para ver de dónde sale el caso (historia, RF, RN, CU) y navegar por cada código.
+
+### 3. Registrar el resultado
+1. Desde la ficha, pulsa **«Registrar corrida»**: abre el formulario con el caso, el run_id y la fecha ya puestos.
+2. Completa SHA de dev, entorno, versión CAT-S1, resultado (OK/FAIL) y, si falló, el defecto (`TG-xxx`) y la evidencia. Pulsa **Guardar registro**.
+3. El resumen muestra el total OK/FAIL y la tabla de casos se actualiza con la marca de corrida.
+
+### 4. Cerrar el día
+1. En **Registro de corrida**, pulsa **«Exportar .docx»** para el anexo y **«Exportar JSON»** como respaldo (el registro vive solo en tu navegador).
+2. Sube el `.docx` al ticket de Taiga (TG-19) y el JSON a tu carpeta de Drive.
+
+### 5. Consultar un error
+- Pestaña **Errores**: busca por código, significado o mensaje; muestra qué pruebas usan cada `ERR-*`.
 
 Sin build ni dependencias instaladas: HTML + JS + Mermaid y `docx` desde CDN.
 
