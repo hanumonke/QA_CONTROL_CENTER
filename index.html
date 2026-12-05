@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>QA Control Center · Promo 70</title>
+  <meta name="description" content="Matriz de trazabilidad QA del proyecto Promo 70: casos de prueba, filtros, fichas, diagramas y registro de corrida.">
+  <link rel="stylesheet" href="assets/styles.css">
+  <script src="https://cdn.jsdelivr.net/npm/docx@8.5.0/build/index.umd.js" defer></script>
+</head>
+<body>
+  <header class="top">
+    <div class="brand">
+      <h1>QA Control Center</h1>
+      <p id="meta" class="muted">Cargando matriz…</p>
+    </div>
+    <nav class="tabs" aria-label="Secciones">
+      <button class="tab" data-tab="casos" aria-current="page">Casos de prueba</button>
+      <button class="tab" data-tab="traz">Trazabilidad</button>
+      <button class="tab" data-tab="errores">Errores</button>
+      <button class="tab" data-tab="corrida">Registro de corrida</button>
+    </nav>
+  </header>
+
+  <main>
+    <section id="tab-casos">
+      <div id="stats" class="stats"></div>
+      <div class="filters">
+        <label class="grow">Buscar
+          <input id="f-q" type="search" placeholder="ID, título, pasos o resultado…">
+        </label>
+        <label>Nivel <select id="f-nivel"></select></label>
+        <label>Componente <select id="f-componente"></select></label>
+        <label>Prioridad <select id="f-prioridad"></select></label>
+        <label>Modalidad <select id="f-modalidad"></select></label>
+        <label>Estado <select id="f-estado"></select></label>
+        <label>Épica <select id="f-epica"></select></label>
+        <button id="f-clear" class="ghost" type="button">Limpiar</button>
+      </div>
+      <p id="casos-count" class="muted"></p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th><th>Nivel</th><th>Épica</th><th>Título</th>
+              <th>Componente</th><th>Prioridad</th><th>Modalidad</th><th>Estado</th><th>Historia(s)</th>
+            </tr>
+          </thead>
+          <tbody id="casos-body"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="tab-traz" hidden>
+      <div class="traz-head">
+        <label class="grow">Código o prueba
+          <input id="traz-code" list="codes-list" placeholder="Ej.: SE-01, RF-01.1, IT-SE-001, ERR-GC-001">
+        </label>
+        <datalist id="codes-list"></datalist>
+        <button id="traz-go" type="button">Ver</button>
+      </div>
+      <div id="traz-out" class="traz-out"><p class="muted">Escribe un código para ver todo lo que se relaciona con él, en ambos sentidos.</p></div>
+    </section>
+
+    <section id="tab-errores" hidden>
+      <div class="filters">
+        <label class="grow">Buscar
+          <input id="err-q" type="search" placeholder="Código, significado o mensaje…">
+        </label>
+        <span id="err-count" class="muted"></span>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Código</th><th>Significado</th><th>Área</th><th>Mensaje propuesto</th><th>Estado</th><th>Dónde se usa</th></tr>
+          </thead>
+          <tbody id="err-body"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="tab-corrida" hidden>
+      <form id="run-form" class="run-form" autocomplete="off">
+        <label class="grow">Caso *
+          <input id="run-caso" list="casos-list" required placeholder="Ej.: IT-SE-001">
+        </label>
+        <datalist id="casos-list"></datalist>
+        <label>run_id
+          <input id="run-id" required>
+        </label>
+        <label>Fecha
+          <input id="run-fecha" type="date" required>
+        </label>
+        <label>SHA de dev
+          <input id="run-sha" placeholder="commit">
+        </label>
+        <label>Entorno
+          <select id="run-entorno"><option>dev</option><option>staging</option><option>prod</option></select>
+        </label>
+        <label>CAT-S1
+          <input id="run-cat" placeholder="versión del catálogo">
+        </label>
+        <label>Resultado
+          <select id="run-resultado"><option>OK</option><option>FAIL</option></select>
+        </label>
+        <label>Defecto
+          <input id="run-defecto" placeholder="TG-xxx si es FAIL">
+        </label>
+        <label class="grow">Evidencia
+          <input id="run-evidencia" placeholder="URL de Actions o trace">
+        </label>
+        <label class="grow">Notas
+          <input id="run-notas">
+        </label>
+        <div class="run-actions">
+          <button type="submit">Guardar registro</button>
+          <button type="button" id="run-docx" class="ghost">Exportar .docx</button>
+          <button type="button" id="run-json" class="ghost">Exportar JSON</button>
+        </div>
+      </form>
+      <div id="run-stats" class="stats"></div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>run_id</th><th>Fecha</th><th>Caso</th><th>Entorno</th><th>SHA</th><th>CAT-S1</th><th>Resultado</th><th>Defecto</th><th>Evidencia</th><th></th></tr>
+          </thead>
+          <tbody id="run-body"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <dialog id="ficha">
+    <form method="dialog" class="ficha-close"><button class="ghost" aria-label="Cerrar">Cerrar</button></form>
+    <h2 id="ficha-title"></h2>
+    <div id="ficha-badges" class="badges"></div>
+    <div class="ficha-grid">
+      <div>
+        <h3>Ficha</h3>
+        <dl id="ficha-fields"></dl>
+        <h3>Pasos y datos</h3>
+        <p id="ficha-pasos" class="pre"></p>
+      </div>
+      <div>
+        <h3>Diagrama de flujo</h3>
+        <div id="ficha-diagram" class="diagram"></div>
+      </div>
+    </div>
+    <div class="ficha-actions">
+      <button type="button" id="ficha-docx">Exportar ficha .docx</button>
+      <button type="button" id="ficha-run" class="ghost">Registrar corrida</button>
+      <button type="button" id="ficha-traz" class="ghost">Ver trazabilidad</button>
+    </div>
+  </dialog>
+
+  <script type="module" src="assets/app.js"></script>
+</body>
+</html>
