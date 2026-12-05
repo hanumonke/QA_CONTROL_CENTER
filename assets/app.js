@@ -792,6 +792,40 @@ function dataTable(rows, widths) {
   });
 }
 
+function templateTable(rows) {
+  const { Table, TableRow, TableCell, Paragraph, TextRun, WidthType, BorderStyle, ShadingType, TableLayoutType, AlignmentType } = docxLib();
+  const border = { style: BorderStyle.SINGLE, size: 8, color: "000000" };
+  const borders = { top: border, bottom: border, left: border, right: border, insideHorizontal: border, insideVertical: border };
+  const cellParagraphs = (value, bold) => (Array.isArray(value) ? value : [value ?? ""]).map((line) => new Paragraph({
+    spacing: { after: 40, line: 252 },
+    alignment: AlignmentType.LEFT,
+    children: [new TextRun({ text: String(line), font: DOCX_FONT, size: 20, bold })],
+  }));
+  const cell = (value, { width, bold = false, fill } = {}) => new TableCell({
+    width: width ? { size: width, type: WidthType.DXA } : undefined,
+    shading: fill ? { type: ShadingType.CLEAR, color: "auto", fill } : undefined,
+    margins: { top: 80, bottom: 80, left: 90, right: 90 },
+    children: cellParagraphs(value, bold),
+  });
+  return new Table({
+    width: { size: 9029, type: WidthType.DXA },
+    columnWidths: [2167, 6862],
+    layout: TableLayoutType.FIXED,
+    alignment: AlignmentType.CENTER,
+    borders,
+    rows: [
+      new TableRow({ tableHeader: true, cantSplit: true, children: [
+        cell("Campo", { width: 2167, bold: true, fill: "e8f0f5" }),
+        cell("Contenido", { width: 6862, bold: true, fill: "e8f0f5" }),
+      ] }),
+      ...rows.map(([label, value]) => new TableRow({ cantSplit: true, children: [
+        cell(label, { width: 2167 }),
+        cell(value, { width: 6862 }),
+      ] })),
+    ],
+  });
+}
+
 function buildDoc(children) {
   const { Document, Footer, Paragraph, TextRun, PageNumber, AlignmentType } = docxLib();
   return new Document({
@@ -825,11 +859,11 @@ function buildDoc(children) {
 
 const DOCX_FONT = "Arial";
 
-function pasosLista(caso) {
+function splitPasos(caso) {
   const flat = String(caso.pasos || "").replace(/\s+/g, " ").trim();
   let partes = flat.split(/(?=\b\d+[.)]\s)/).map((x) => x.replace(/^\s*\d+[.)]\s*/, "").trim()).filter(Boolean);
   if (!partes.length) partes = [String(caso.pasos || "—")];
-  return partes.map((x, i) => para(`${i + 1}. ${x}`));
+  return partes.map((x, i) => `${i + 1}. ${x}`);
 }
 
 async function exportFicha() {
@@ -837,26 +871,26 @@ async function exportFicha() {
   if (!c) return;
   try {
     const { Packer } = docxLib();
-    const children = [
-      ...titleBlock("Anexo QA · Ficha de caso de prueba", `${c.id} · ${c.titulo}`),
-      heading(1, "1. Identificación"),
-      para(`Nivel ${c.nivel} · ${c.componente} · ${c.modalidad} · Prioridad ${c.prioridad} · Estado ${c.estado}`,
-        { run: { size: 20, color: "666666" }, para: { spacing: { after: 160 } } }),
-      dataTable([
-        ["Campo", "Valor"],
-        ["Épica", c.epica], ["Historia(s)", c.historias], ["Caso de uso", c.cu],
-        ["RF", c.rf], ["RNF", c.rnf], ["RN", c.rn],
-        ["Origen de la relación", c.origen_relacion], ["Responsable", c.responsable],
-        ["Tipo de ejecución", c.tipo_ejecucion], ["Fuente", c.fuente],
-      ], [28, 72]),
-      heading(1, "2. Precondiciones"),
-      para(c.precondiciones || "—"),
-      heading(1, "3. Pasos y datos"),
-      ...pasosLista(c),
-      heading(1, "4. Resultado esperado"),
-      para(c.resultado || "—"),
-    ];
-
+    const valor = (v) => v && v !== "—" ? v : "";
+    const trazabilidad = [
+      valor(c.historias) && `Historia(s): ${c.historias}`,
+      valor(c.cu) && `CU: ${c.cu}`,
+      valor(c.rf) && `RF: ${c.rf}`,
+      valor(c.rnf) && `RNF: ${c.rnf}`,
+      valor(c.rn) && `RN: ${c.rn}`,
+    ].filter(Boolean).join(" · ");
+    const table = templateTable([
+      ["Identificador", c.id],
+      ["Título", c.titulo],
+      ["Trazabilidad", trazabilidad],
+      ["Precondiciones", c.precondiciones],
+      ["Pasos y datos", splitPasos(c)],
+      ["Resultado esperado", c.resultado],
+      ["Prioridad", c.prioridad],
+      ["Tipo de ejecución", c.tipo_ejecucion],
+      ["Responsable y estado", c.responsable],
+    ]);
+    const children = [heading(2, `Caso de prueba · ${c.id}`), table];
     const blob = await Packer.toBlob(buildDoc(children));
     download(blob, `${c.id}_ficha.docx`);
   } catch (err) {
