@@ -5,6 +5,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>QA Control Center · Promo 70</title>
   <meta name="description" content="Matriz de trazabilidad QA del proyecto Promo 70: casos de prueba, filtros, fichas, diagramas y registro de corrida.">
+  <script>
+    try {
+      var savedTheme = localStorage.getItem("promo70-qa-theme");
+      if (savedTheme === "dark" || savedTheme === "sepia") document.documentElement.dataset.theme = savedTheme;
+    } catch (e) {}
+  </script>
   <link rel="stylesheet" href="assets/styles.css">
   <script src="https://cdn.jsdelivr.net/npm/docx@8.5.0/build/index.umd.js" defer></script>
 </head>
@@ -14,12 +20,20 @@
       <h1>QA Control Center</h1>
       <p id="meta" class="muted">Cargando matriz…</p>
     </div>
-    <nav class="tabs" aria-label="Secciones">
-      <button class="tab" data-tab="casos" aria-current="page">Casos de prueba</button>
-      <button class="tab" data-tab="traz">Trazabilidad</button>
-      <button class="tab" data-tab="errores">Errores</button>
-      <button class="tab" data-tab="corrida">Registro de corrida</button>
-    </nav>
+    <div class="header-actions">
+      <nav class="tabs" aria-label="Secciones">
+        <button class="tab" data-tab="casos" aria-current="page">Casos de prueba</button>
+        <button class="tab" data-tab="traz">Trazabilidad</button>
+        <button class="tab" data-tab="errores">Errores</button>
+        <button class="tab" data-tab="corrida">Registro de corrida</button>
+        <button class="tab" data-tab="cambios">Trazabilidad de cambios</button>
+      </nav>
+      <div class="theme-switch" role="group" aria-label="Tema de color">
+        <button type="button" data-theme-set="light" aria-pressed="true" title="Tema claro">Claro</button>
+        <button type="button" data-theme-set="dark" aria-pressed="false" title="Tema oscuro">Oscuro</button>
+        <button type="button" data-theme-set="sepia" aria-pressed="false" title="Tema sepia">Sepia</button>
+      </div>
+    </div>
   </header>
 
   <main>
@@ -129,6 +143,33 @@
         </table>
       </div>
     </section>
+
+    <section id="tab-cambios" hidden>
+      <div class="filters">
+        <label class="grow">Buscar
+          <input id="chg-q" type="search" placeholder="Caso o campo…">
+        </label>
+        <label>Autor
+          <input id="chg-author" placeholder="Quién edita">
+        </label>
+        <span id="chg-count" class="muted"></span>
+      </div>
+      <div class="run-actions" style="margin-bottom:.85rem">
+        <button type="button" id="chg-json" class="ghost">Exportar JSON</button>
+        <button type="button" id="chg-docx" class="ghost">Exportar .docx</button>
+        <label class="file-label">Importar JSON
+          <input type="file" id="chg-import" accept="application/json">
+        </label>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Fecha</th><th>Caso</th><th>Campo</th><th>Antes</th><th>Después</th><th>Autor</th></tr>
+          </thead>
+          <tbody id="chg-body"></tbody>
+        </table>
+      </div>
+    </section>
   </main>
 
   <dialog id="ficha">
@@ -139,7 +180,8 @@
       <div>
         <h3>Ficha</h3>
         <dl id="ficha-fields"></dl>
-        <h3>Pasos y datos</h3>
+        <div id="ficha-edit" class="edit-grid" hidden></div>
+        <h3 id="ficha-pasos-title">Pasos y datos</h3>
         <div id="ficha-pasos" class="pre"></div>
       </div>
       <div>
@@ -148,10 +190,15 @@
       </div>
     </div>
     <div class="ficha-actions">
+      <button type="button" id="ficha-edit-btn" class="ghost">Editar ficha</button>
+      <button type="button" id="ficha-save" hidden>Guardar cambios</button>
+      <button type="button" id="ficha-cancel" class="ghost" hidden>Cancelar</button>
+      <button type="button" id="ficha-reset" class="ghost" hidden>Restaurar original</button>
       <button type="button" id="ficha-docx">Exportar ficha .docx</button>
       <button type="button" id="ficha-run" class="ghost">Registrar corrida</button>
       <button type="button" id="ficha-traz" class="ghost">Ver trazabilidad</button>
     </div>
+    <div id="ficha-changes" class="ficha-changes" hidden></div>
   </dialog>
 
   <script type="module" src="assets/app.js"></script>

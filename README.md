@@ -7,11 +7,12 @@ Webapp estática para llevar el control de las pruebas: filtra los 172 casos de 
 ## Qué incluye
 
 - **Casos de prueba**: filtros por texto, nivel (UT/IT/UI/NF), componente, prioridad, modalidad, estado, épica y estado de corrida. Cada épica usa el color de Taiga (SE, GC, SC, AF, TH, PL).
-- **Ficha por caso**: precondiciones, pasos numerados, resultado esperado y diagrama de flujo generado desde los pasos.
+- **Ficha por caso**: precondiciones, pasos numerados, resultado esperado y diagrama de flujo generado desde los pasos. Se puede **editar** cualquier campo de la ficha; cada cambio queda en una **bitácora de trazabilidad** (fecha, campo, antes, después, autor) exportable e importable.
 - **Trazabilidad**: para cualquier código (historia, RF, RNF, RN, CU, prueba, error) muestra sus relaciones entrantes y salientes; cada nodo es navegable.
 - **Errores**: los 21 códigos `ERR-*` con su mensaje propuesto.
 - **Registro de corrida**: alta de ejecuciones (run_id, fecha, SHA, entorno, CAT-S1, resultado, defecto, evidencia) guardadas en el navegador; la tabla de casos marca OK/FAIL por prueba y exporta a `.docx` y JSON.
-- **Exportación de fichas** a `.docx`, formato Anexo QA.
+- **Exportación a `.docx`** con el mismo estilo de los documentos de Entrega final: Arial 11 pt, A4 con márgenes de 1", títulos de 18/16/12 pt, tablas con encabezado `#e8f0f5` y pie de página con numeración.
+- **Temas**: claro, oscuro y sepia, con selector en el encabezado y preferencia recordada.
 
 ## Cómo usarla (paso a paso)
 
@@ -34,8 +35,17 @@ Webapp estática para llevar el control de las pruebas: filtra los 172 casos de 
 1. En **Registro de corrida**, pulsa **«Exportar .docx»** para el anexo y **«Exportar JSON»** como respaldo (el registro vive solo en tu navegador).
 2. Sube el `.docx` al ticket de Taiga (TG-19) y el JSON a tu carpeta de Drive.
 
-### 5. Consultar un error
+### 5. Editar una ficha y dejar trazabilidad
+1. Abre la ficha y pulsa **«Editar ficha»**. Ajusta título, componente, prioridad, modalidad, responsable, estado, precondiciones, pasos, resultado o los enlaces de trazabilidad.
+2. Escribe tu nombre en **Autor** (pestaña *Trazabilidad de cambios*) para firmar los cambios y pulsa **«Guardar cambios»**.
+3. Cada campo modificado genera una entrada con fecha, valor anterior y nuevo en **Trazabilidad de cambios**. **«Restaurar original»** revierte la ficha y también deja constancia.
+4. **Exportar JSON / .docx** guarda la bitácora; **Importar JSON** la restaura en otro navegador o equipo.
+
+### 6. Consultar un error
 - Pestaña **Errores**: busca por código, significado o mensaje; muestra qué pruebas usan cada `ERR-*`.
+
+### 7. Cambiar el tema
+- En el encabezado elige **Claro**, **Oscuro** o **Sepia**. La preferencia se guarda en el navegador.
 
 Sin build ni dependencias instaladas: HTML + JS + Mermaid y `docx` desde CDN.
 
@@ -78,6 +88,7 @@ En *Settings → Pages* deja la fuente en **GitHub Actions**. Cada push a `main`
 
 ## Notas
 
-- El registro de corrida vive en `localStorage` del navegador. Exporta el JSON si necesitas respaldo.
+- El registro de corrida, las ediciones de fichas y la bitácora viven en `localStorage` del navegador. Exporta el JSON si necesitas respaldo o compartir los cambios.
+- La bitácora de cambios es local; para trabajo en equipo, exporta/importa el JSON o súbelo a Drive junto al entregable.
 - Los diagramas son una lectura automática de los pasos; si un caso no trae pasos en la fuente, se avisa en la ficha.
 - Los mensajes de error están en estado «Propuesto» y viven también en Taiga (TG-182).

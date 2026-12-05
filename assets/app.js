@@ -4,6 +4,31 @@ const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => (
 ));
 
 const RUN_KEY = "promo70-qa-run-v1";
+const EDITS_KEY = "promo70-qa-edits-v1";
+const LOG_KEY = "promo70-qa-changelog-v1";
+const AUTHOR_KEY = "promo70-qa-author";
+const THEME_KEY = "promo70-qa-theme";
+
+const EDITABLE = [
+  ["titulo", "Título", "text"],
+  ["componente", "Componente/canal", "text"],
+  ["prioridad", "Prioridad", "text"],
+  ["modalidad", "Modalidad", "text"],
+  ["tipo_ejecucion", "Tipo de ejecución", "text"],
+  ["responsable", "Responsable y estado", "text"],
+  ["estado", "Estado", "text"],
+  ["precondiciones", "Precondiciones", "area"],
+  ["pasos", "Pasos y datos", "area"],
+  ["resultado", "Resultado esperado", "area"],
+  ["historias", "Historia(s)", "text"],
+  ["cu", "Caso de uso", "text"],
+  ["rf", "RF", "text"],
+  ["rnf", "RNF", "text"],
+  ["rn", "RN", "text"],
+  ["fuente", "Fuente", "text"],
+  ["origen_relacion", "Origen relación", "text"],
+];
+const EDITABLE_LABEL = Object.fromEntries(EDITABLE.map(([k, label]) => [k, label]));
 
 function epicColor(code) {
   return (state.data?.meta?.epic_colors || {})[code] || "#7f7f7f";
@@ -26,7 +51,7 @@ function runStatusMap() {
   for (const r of loadRuns()) if (!map[r.caso]) map[r.caso] = r;
   return map;
 }
-const state = { data: null, index: {}, edges: { out: {}, in: {} }, ficha: null };
+const state = { data: null, baseCasos: [], index: {}, edges: { out: {}, in: {} }, ficha: null, editing: false };
 
 init();
 
@@ -39,17 +64,22 @@ async function init() {
     $("#meta").textContent = `No se pudo cargar la matriz: ${err.message}`;
     return;
   }
+  state.baseCasos = JSON.parse(JSON.stringify(state.data.casos));
+  applyStoredEdits();
   renderMeta();
   renderFilters();
   renderCasos();
   renderErrores();
   buildCodeIndex();
   renderRuns();
+  renderChanges();
   wireTabs();
   wireFilters();
   wireTraz();
   wireDialog();
   wireRuns();
+  wireChanges();
+  wireTheme();
 }
 
 function renderMeta() {
@@ -145,7 +175,7 @@ function renderCasos() {
       : '<span class="muted">—</span>';
     return `
     <tr data-id="${esc(c.id)}" title="Abrir ficha">
-      <td><b>${esc(c.id)}</b></td>
+      <td><b>${esc(c.id)}</b>${hasEdits(c.id) ? ' <span class="pill run-edit" title="Campos editados">editado</span>' : ""}</td>
       <td><span class="pill nivel-${esc(c.nivel)}">${esc(c.nivel)}</span></td>
       <td>${epicChip(c.epica)}</td>
       <td class="title">${esc(c.titulo)}</td>
@@ -163,46 +193,152 @@ function renderCasos() {
   };
 }
 
+function casoById(id) { return state.data.casos.find((x) => x.id === id); }
+
 function openFicha(id) {
-  const c = state.data.casos.find((x) => x.id === id);
+  if (!casoById(id)) return;
+  state.ficha = id;
+  state.editing = false;
+  renderFicha();
+  if (!$("#ficha").open) $("#ficha").showModal();
+}
+
+function renderFicha() {
+  const c = casoById(state.ficha);
   if (!c) return;
-  state.ficha = c;
   $("#ficha-title").textContent = `${c.id} · ${c.titulo}`;
   $("#ficha-badges").innerHTML = [
     epicChip(c.epica), `Nivel ${c.nivel}`, c.componente, c.modalidad,
     `Prioridad ${c.prioridad}`, `Estado ${c.estado}`,
     c.historias ? `Historia ${c.historias}` : "",
+    hasEdits(c.id) ? "Editada" : "",
   ].filter(Boolean).map((b) => b.startsWith("<span") ? b : `<span>${esc(b)}</span>`).join(" ");
 
-  const fields = [
-    ["Precondiciones", c.precondiciones], ["Resultado esperado", c.resultado],
-    ["Historia(s)", c.historias], ["Historia(s) sin alta", c.historias_sin_alta],
-    ["Épica", c.epica], ["Caso de uso", c.cu], ["RF", c.rf], ["RNF", c.rnf], ["RN", c.rn],
-    ["Origen relación", c.origen_relacion], ["Responsable", c.responsable],
-    ["Tipo de ejecución", c.tipo_ejecucion], ["Fuente", c.fuente], ["Motivo", c.motivo],
-  ].filter(([, v]) => v && v !== "—");
-  $("#ficha-fields").innerHTML = fields
-    .map(([k, v]) => `<dt>${esc(k)}</dt><dd>${k === "Épica" ? epicChip(v) : esc(v)}</dd>`).join("");
-  const pasos = String(c.pasos || "").replace(/\s+/g, " ").trim();
-  const partes = pasos.split(/(?=\b\d+[.)]\s)/).map((x) => x.replace(/^\s*\d+[.)]\s*/, "").trim()).filter(Boolean);
-  $("#ficha-pasos").innerHTML = partes.length > 1
-    ? `<ol class="steps">${partes.map((x) => `<li>${esc(x)}</li>`).join("")}</ol>`
-    : esc(c.pasos || "—");
+  const editing = state.editing;
+  $("#ficha-fields").hidden = editing;
+  $("#ficha-pasos-title").hidden = editing;
+  $("#ficha-pasos").hidden = editing;
+  $("#ficha-edit").hidden = !editing;
+  $("#ficha-edit-btn").hidden = editing;
+  $("#ficha-save").hidden = !editing;
+  $("#ficha-cancel").hidden = !editing;
+  $("#ficha-reset").hidden = editing || !hasEdits(c.id);
+  $("#ficha-docx").hidden = editing;
+  $("#ficha-run").hidden = editing;
+  $("#ficha-traz").hidden = editing;
 
-  $("#ficha-diagram").innerHTML = '<p class="muted">Generando diagrama…</p>';
-  renderDiagram(c, $("#ficha-diagram"));
-  $("#ficha").showModal();
+  if (editing) {
+    renderEditForm(c);
+  } else {
+    const fields = [
+      ["Precondiciones", c.precondiciones], ["Resultado esperado", c.resultado],
+      ["Historia(s)", c.historias], ["Historia(s) sin alta", c.historias_sin_alta],
+      ["Épica", c.epica], ["Caso de uso", c.cu], ["RF", c.rf], ["RNF", c.rnf], ["RN", c.rn],
+      ["Origen relación", c.origen_relacion], ["Responsable", c.responsable],
+      ["Tipo de ejecución", c.tipo_ejecucion], ["Fuente", c.fuente], ["Motivo", c.motivo],
+    ].filter(([, v]) => v && v !== "—");
+    $("#ficha-fields").innerHTML = fields
+      .map(([k, v]) => `<dt>${esc(k)}</dt><dd>${k === "Épica" ? epicChip(v) : esc(v)}</dd>`).join("");
+    const pasos = String(c.pasos || "").replace(/\s+/g, " ").trim();
+    const partes = pasos.split(/(?=\b\d+[.)]\s)/).map((x) => x.replace(/^\s*\d+[.)]\s*/, "").trim()).filter(Boolean);
+    $("#ficha-pasos").innerHTML = partes.length > 1
+      ? `<ol class="steps">${partes.map((x) => `<li>${esc(x)}</li>`).join("")}</ol>`
+      : esc(c.pasos || "—");
+    $("#ficha-diagram").innerHTML = '<p class="muted">Generando diagrama…</p>';
+    renderDiagram(c, $("#ficha-diagram"));
+  }
+
+  renderCaseChanges(c.id);
+}
+
+function renderEditForm(c) {
+  $("#ficha-edit").innerHTML = EDITABLE.map(([key, label, kind]) => {
+    const value = c[key] ?? "";
+    const control = kind === "area"
+      ? `<textarea data-field="${key}" rows="3">${esc(value)}</textarea>`
+      : `<input data-field="${key}" value="${esc(value)}">`;
+    return `<label class="${kind === "area" ? "wide" : ""}">${esc(label)}${control}</label>`;
+  }).join("");
+}
+
+function saveCaseEdits() {
+  const c = casoById(state.ficha);
+  if (!c) return;
+  const edits = loadEdits();
+  const current = edits[c.id] || {};
+  const changes = [];
+  for (const [key] of EDITABLE) {
+    const input = document.querySelector(`#ficha-edit [data-field="${key}"]`);
+    if (!input) continue;
+    const value = input.value.trim();
+    if (value !== (c[key] ?? "")) changes.push({ key, before: c[key] ?? "", after: value });
+  }
+  if (!changes.length) { state.editing = false; renderFicha(); return; }
+  const author = ($("#chg-author").value || "").trim() || "—";
+  const ts = new Date().toISOString();
+  for (const ch of changes) {
+    current[ch.key] = ch.after;
+    c[ch.key] = ch.after;
+  }
+  edits[c.id] = current;
+  saveEdits(edits);
+  appendLog(changes.map((ch) => ({
+    ts, caso: c.id, campo: EDITABLE_LABEL[ch.key] || ch.key,
+    antes: ch.before, despues: ch.after, autor: author,
+  })));
+  state.editing = false;
+  renderFicha();
+  renderCasos();
+  renderChanges();
+}
+
+function resetCase() {
+  const c = casoById(state.ficha);
+  const base = state.baseCasos.find((x) => x.id === c?.id);
+  if (!c || !base) return;
+  const edits = loadEdits();
+  const current = edits[c.id] || {};
+  const author = ($("#chg-author").value || "").trim() || "—";
+  const ts = new Date().toISOString();
+  const changes = [];
+  for (const [key] of EDITABLE) {
+    if ((c[key] ?? "") !== (base[key] ?? "")) {
+      changes.push({ ts, caso: c.id, campo: EDITABLE_LABEL[key] || key, antes: c[key] ?? "", despues: base[key] ?? "", autor: author });
+      c[key] = base[key];
+      delete current[key];
+    }
+  }
+  if (Object.keys(current).length) edits[c.id] = current; else delete edits[c.id];
+  saveEdits(edits);
+  appendLog(changes);
+  state.editing = false;
+  renderFicha();
+  renderCasos();
+  renderChanges();
+}
+
+function renderCaseChanges(id) {
+  const box = $("#ficha-changes");
+  const rows = loadLog().filter((e) => e.caso === id).slice(0, 6);
+  if (!rows.length) { box.hidden = true; box.innerHTML = ""; return; }
+  box.hidden = false;
+  box.innerHTML = `<h3>Cambios recientes de esta ficha</h3>
+    <ul class="chg-list">${rows.map((e) => `<li><span class="muted">${esc(formatTs(e.ts))}</span> <b>${esc(e.campo)}</b>: ${esc(short(e.antes))} → ${esc(short(e.despues))}</li>`).join("")}</ul>`;
 }
 
 function wireDialog() {
+  $("#ficha-edit-btn").addEventListener("click", () => { state.editing = true; renderFicha(); });
+  $("#ficha-cancel").addEventListener("click", () => { state.editing = false; renderFicha(); });
+  $("#ficha-save").addEventListener("click", saveCaseEdits);
+  $("#ficha-reset").addEventListener("click", resetCase);
   $("#ficha-docx").addEventListener("click", exportFicha);
   $("#ficha-run").addEventListener("click", () => {
-    const id = state.ficha?.id;
+    const id = state.ficha;
     $("#ficha").close();
     if (id) prefillRun(id);
   });
   $("#ficha-traz").addEventListener("click", () => {
-    const id = state.ficha?.id;
+    const id = state.ficha;
     $("#ficha").close();
     switchTab("traz");
     $("#traz-code").value = id || "";
@@ -214,12 +350,48 @@ let mermaidReady = null;
 async function getMermaid() {
   if (!mermaidReady) {
     mermaidReady = import("https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs")
-      .then((m) => {
-        m.default.initialize({ startOnLoad: false, theme: "neutral", flowchart: { htmlLabels: true, curve: "basis" } });
-        return m.default;
-      });
+      .then((m) => m.default);
   }
   return mermaidReady;
+}
+
+function mermaidConfig() {
+  const theme = document.documentElement.dataset.theme;
+  if (theme === "dark") {
+    return { startOnLoad: false, theme: "dark", flowchart: { htmlLabels: true, curve: "basis" } };
+  }
+  if (theme === "sepia") {
+    return {
+      startOnLoad: false, theme: "base",
+      themeVariables: {
+        fontFamily: "Arial, sans-serif", primaryColor: "#f4e8d0", primaryTextColor: "#3a2c1b",
+        primaryBorderColor: "#b8a17c", lineColor: "#7a6a52", secondaryColor: "#efe0c4",
+      },
+      flowchart: { htmlLabels: true, curve: "basis" },
+    };
+  }
+  return { startOnLoad: false, theme: "neutral", flowchart: { htmlLabels: true, curve: "basis" } };
+}
+
+function applyTheme(name, persist = true) {
+  const theme = ["dark", "sepia"].includes(name) ? name : "light";
+  if (theme === "light") delete document.documentElement.dataset.theme;
+  else document.documentElement.dataset.theme = theme;
+  document.querySelectorAll("[data-theme-set]").forEach((b) =>
+    b.setAttribute("aria-pressed", String(b.dataset.themeSet === theme)));
+  if (persist) localStorage.setItem(THEME_KEY, theme);
+  if ($("#ficha").open && !state.editing && state.ficha) {
+    const c = casoById(state.ficha);
+    $("#ficha-diagram").innerHTML = '<p class="muted">Generando diagrama…</p>';
+    renderDiagram(c, $("#ficha-diagram"));
+  }
+}
+
+function wireTheme() {
+  const saved = localStorage.getItem(THEME_KEY) || "light";
+  applyTheme(saved, false);
+  document.querySelectorAll("[data-theme-set]").forEach((b) =>
+    b.addEventListener("click", () => applyTheme(b.dataset.themeSet)));
 }
 
 function pasosToMermaid(caso) {
@@ -253,6 +425,7 @@ async function renderDiagram(caso, el) {
   }
   try {
     const mermaid = await getMermaid();
+    mermaid.initialize(mermaidConfig());
     const { svg } = await mermaid.render(`dgm-${Date.now()}`, code);
     el.innerHTML = svg;
   } catch (err) {
@@ -405,6 +578,95 @@ function loadRuns() {
 }
 function saveRuns(runs) { localStorage.setItem(RUN_KEY, JSON.stringify(runs)); }
 
+function loadEdits() {
+  try { return JSON.parse(localStorage.getItem(EDITS_KEY)) || {}; } catch { return {}; }
+}
+function saveEdits(edits) { localStorage.setItem(EDITS_KEY, JSON.stringify(edits)); }
+function hasEdits(id) {
+  const all = loadEdits();
+  return !!(all[id] && Object.keys(all[id]).length);
+}
+function applyStoredEdits() {
+  const edits = loadEdits();
+  for (const [id, fields] of Object.entries(edits)) {
+    const caso = state.data.casos.find((x) => x.id === id);
+    if (caso) Object.assign(caso, fields);
+  }
+}
+function loadLog() {
+  try { return JSON.parse(localStorage.getItem(LOG_KEY)) || []; } catch { return []; }
+}
+function appendLog(entries) {
+  if (!entries?.length) return;
+  localStorage.setItem(LOG_KEY, JSON.stringify([...entries, ...loadLog()].slice(0, 3000)));
+}
+function formatTs(ts) {
+  try {
+    return new Date(ts).toLocaleString("es-VE", { dateStyle: "short", timeStyle: "short" });
+  } catch { return ts; }
+}
+function short(value, max = 70) {
+  const text = String(value ?? "").replace(/\s+/g, " ").trim();
+  return text.length > max ? `${text.slice(0, max - 1)}…` : text;
+}
+
+function renderChanges() {
+  const q = ($("#chg-q").value || "").trim().toLowerCase();
+  const log = loadLog();
+  const rows = log.filter((e) => !q || `${e.caso} ${e.campo} ${e.autor}`.toLowerCase().includes(q));
+  const casos = new Set(log.map((e) => e.caso));
+  $("#chg-count").textContent = `${rows.length} cambios · ${casos.size} casos con ediciones`;
+  $("#chg-body").innerHTML = rows.length ? rows.map((e) => {
+    const antes = e.antes ? esc(short(e.antes, 140)) : '<span class="muted">(vacío)</span>';
+    const despues = e.despues ? esc(short(e.despues, 140)) : '<span class="muted">(vacío)</span>';
+    return `<tr>
+      <td style="white-space:nowrap">${esc(formatTs(e.ts))}</td>
+      <td><button class="link" data-open="${esc(e.caso)}">${esc(e.caso)}</button></td>
+      <td>${esc(e.campo)}</td>
+      <td class="cell-diff">${antes}</td>
+      <td class="cell-diff">${despues}</td>
+      <td>${esc(e.autor || "—")}</td>
+    </tr>`;
+  }).join("") : '<tr><td colspan="6" class="muted">Sin cambios registrados todavía.</td></tr>';
+}
+
+function wireChanges() {
+  $("#chg-q").addEventListener("input", renderChanges);
+  $("#chg-author").value = localStorage.getItem(AUTHOR_KEY) || "";
+  $("#chg-author").addEventListener("input", () =>
+    localStorage.setItem(AUTHOR_KEY, $("#chg-author").value.trim()));
+  $("#chg-body").onclick = (e) => {
+    const b = e.target.closest("[data-open]");
+    if (!b) return;
+    switchTab("casos");
+    openFicha(b.dataset.open);
+  };
+  $("#chg-json").addEventListener("click", exportCambiosJSON);
+  $("#chg-docx").addEventListener("click", exportCambios);
+  $("#chg-import").addEventListener("change", importCambios);
+}
+
+function exportCambiosJSON() {
+  const bundle = { generated: new Date().toISOString(), edits: loadEdits(), log: loadLog() };
+  download(new Blob([JSON.stringify(bundle, null, 2)], { type: "application/json" }), "trazabilidad_cambios.json");
+}
+
+async function importCambios(event) {
+  const file = event.target.files?.[0];
+  event.target.value = "";
+  if (!file) return;
+  try {
+    const data = JSON.parse(await file.text());
+    if (!data || typeof data !== "object" || !data.edits) throw new Error("formato no reconocido");
+    if (!confirm("¿Reemplazar los cambios guardados en este navegador con los del archivo?")) return;
+    saveEdits(data.edits || {});
+    localStorage.setItem(LOG_KEY, JSON.stringify(data.log || []));
+    location.reload();
+  } catch (err) {
+    alert(`No se pudo importar: ${err.message}`);
+  }
+}
+
 function renderRuns() {
   const runs = loadRuns();
   const ok = runs.filter((r) => r.resultado === "OK").length;
@@ -483,42 +745,143 @@ function para(text, opts = {}) {
   return new Paragraph({ ...opts.para, children: [new TextRun({ text: String(text ?? ""), ...opts.run })] });
 }
 
-function fieldTable(rows) {
-  const { Table, TableRow, TableCell, Paragraph, TextRun, WidthType } = docxLib();
+function heading(level, text) {
+  const { Paragraph, TextRun, HeadingLevel } = docxLib();
+  return new Paragraph({ heading: level || HeadingLevel.HEADING_1, children: [new TextRun({ text: String(text ?? "") })] });
+}
+
+function identityBlock() {
+  const { AlignmentType } = docxLib();
+  return para("EQUIPO PROMO 70 · SISTEMAS DE INFORMACIÓN — SI-10254 · LAPSO 2026-II", {
+    run: { size: 18, color: "666666" },
+    para: { alignment: AlignmentType.CENTER, spacing: { after: 60 } },
+  });
+}
+
+function titleBlock(title, subtitle) {
+  const { AlignmentType } = docxLib();
+  return [
+    identityBlock(),
+    para(title, { run: { bold: true, size: 44 }, para: { alignment: AlignmentType.CENTER, spacing: { before: 200, after: 60 } } }),
+    para(subtitle, { run: { size: 26, color: "666666" }, para: { alignment: AlignmentType.CENTER, spacing: { after: 280 } } }),
+  ];
+}
+
+function dataTable(rows, widths) {
+  const { Table, TableRow, TableCell, Paragraph, TextRun, WidthType, BorderStyle, ShadingType } = docxLib();
+  const line = { style: BorderStyle.SINGLE, size: 4, color: "000000" };
+  const borders = { top: line, bottom: line, left: line, right: line, insideHorizontal: line, insideVertical: line };
   return new Table({
     width: { size: 100, type: WidthType.PERCENTAGE },
-    rows: rows.map(([k, v]) => new TableRow({
-      children: [
-        new TableCell({ width: { size: 26, type: WidthType.PERCENTAGE }, children: [new Paragraph({ children: [new TextRun({ text: k, bold: true })] })] }),
-        new TableCell({ children: [new Paragraph({ children: [new TextRun({ text: String(v || "—") })] })] }),
-      ],
+    borders,
+    rows: rows.map((cells, ri) => new TableRow({
+      tableHeader: ri === 0,
+      children: cells.map((value, ci) => new TableCell({
+        width: widths ? { size: widths[ci], type: WidthType.PERCENTAGE } : undefined,
+        shading: ri === 0 ? { type: ShadingType.CLEAR, color: "auto", fill: "e8f0f5" } : undefined,
+        children: [new Paragraph({
+          children: [new TextRun({ text: String(value ?? ""), bold: ri === 0, size: 18 })],
+        })],
+      })),
     })),
   });
 }
 
+function buildDoc(children) {
+  const { Document, Footer, Paragraph, TextRun, PageNumber, AlignmentType } = docxLib();
+  return new Document({
+    styles: {
+      default: {
+        document: {
+          run: { font: DOCX_FONT, size: 22 },
+          paragraph: { spacing: { line: 276, after: 120 } },
+        },
+      },
+      paragraphStyles: [
+        { id: "Heading1", name: "Heading 1", basedOn: "Normal", next: "Normal", quickFormat: true,
+          run: { font: DOCX_FONT, size: 36, bold: false, color: "000000" },
+          paragraph: { spacing: { before: 360, after: 120 }, keepNext: true, outlineLevel: 0 } },
+        { id: "Heading2", name: "Heading 2", basedOn: "Normal", next: "Normal", quickFormat: true,
+          run: { font: DOCX_FONT, size: 32, bold: false, color: "000000" },
+          paragraph: { spacing: { before: 280, after: 120 }, keepNext: true, outlineLevel: 1 } },
+        { id: "Heading3", name: "Heading 3", basedOn: "Normal", next: "Normal", quickFormat: true,
+          run: { font: DOCX_FONT, size: 24, bold: false, color: "000000" },
+          paragraph: { spacing: { before: 200, after: 120 }, keepNext: true, outlineLevel: 2 } },
+      ],
+    },
+    sections: [{
+      properties: {
+        page: {
+          size: { width: 11909, height: 16834 },
+          margin: { top: 1440, right: 1440, bottom: 1440, left: 1440, header: 720, footer: 720 },
+        },
+      },
+      footers: {
+        default: new Footer({
+          children: [new Paragraph({
+            alignment: AlignmentType.CENTER,
+            children: [new TextRun({ children: [PageNumber.CURRENT], font: DOCX_FONT, size: 20, color: "666666" })],
+          })],
+        }),
+      },
+      children,
+    }],
+  });
+}
+
+const DOCX_FONT = "Arial";
+
+function pasosLista(caso) {
+  const flat = String(caso.pasos || "").replace(/\s+/g, " ").trim();
+  let partes = flat.split(/(?=\b\d+[.)]\s)/).map((x) => x.replace(/^\s*\d+[.)]\s*/, "").trim()).filter(Boolean);
+  if (!partes.length) partes = [String(caso.pasos || "—")];
+  return partes.map((x, i) => para(`${i + 1}. ${x}`));
+}
+
 async function exportFicha() {
-  const c = state.ficha;
+  const c = casoById(state.ficha);
   if (!c) return;
   try {
-    const { Document, Packer, HeadingLevel } = docxLib();
-    const doc = new Document({
-      sections: [{
-        children: [
-          para("Anexo QA · Ficha de caso de prueba", { run: { bold: true, size: 24 }, para: { heading: HeadingLevel.HEADING_1 } }),
-          para(`${c.id} · ${c.titulo}`, { run: { bold: true, size: 26 } }),
-          para(`Nivel ${c.nivel} · ${c.componente} · ${c.modalidad} · Prioridad ${c.prioridad} · ${c.estado}`, { run: { italics: true, color: "666666" } }),
-          para(" "),
-          fieldTable([
-            ["Precondiciones", c.precondiciones], ["Resultado esperado", c.resultado],
-            ["Historia(s)", c.historias], ["Épica", c.epica], ["CU", c.cu],
-            ["RF", c.rf], ["RNF", c.rnf], ["RN", c.rn], ["Fuente", c.fuente],
-          ]),
-          para("Pasos y datos", { run: { bold: true }, para: { spacing: { before: 260, after: 120 } } }),
-          ...String(c.pasos || "—").split(/\n+/).map((l, i) => para(`${i + 1}. ${l.replace(/^\s*\d+[.)]\s*/, "")}`)),
-        ],
-      }],
-    });
-    const blob = await Packer.toBlob(doc);
+    const { Packer, HeadingLevel } = docxLib();
+    const children = [
+      ...titleBlock("Anexo QA · Ficha de caso de prueba", `${c.id} · ${c.titulo}`),
+      heading(HeadingLevel.HEADING_1, "1. Identificación"),
+      para(`Nivel ${c.nivel} · ${c.componente} · ${c.modalidad} · Prioridad ${c.prioridad} · Estado ${c.estado}`,
+        { run: { size: 20, color: "666666" }, para: { spacing: { after: 160 } } }),
+      dataTable([
+        ["Campo", "Valor"],
+        ["Épica", c.epica], ["Historia(s)", c.historias], ["Caso de uso", c.cu],
+        ["RF", c.rf], ["RNF", c.rnf], ["RN", c.rn],
+        ["Origen de la relación", c.origen_relacion], ["Responsable", c.responsable],
+        ["Tipo de ejecución", c.tipo_ejecucion], ["Fuente", c.fuente],
+      ], [28, 72]),
+      heading(HeadingLevel.HEADING_1, "2. Precondiciones"),
+      para(c.precondiciones || "—"),
+      heading(HeadingLevel.HEADING_1, "3. Pasos y datos"),
+      ...pasosLista(c),
+      heading(HeadingLevel.HEADING_1, "4. Resultado esperado"),
+      para(c.resultado || "—"),
+    ];
+
+    const runs = loadRuns().filter((r) => r.caso === c.id);
+    if (runs.length) {
+      children.push(heading(HeadingLevel.HEADING_1, "5. Corridas registradas"));
+      children.push(dataTable([
+        ["run_id", "Fecha", "Entorno", "SHA", "CAT-S1", "Resultado", "Defecto", "Evidencia"],
+        ...runs.map((r) => [r.run_id, r.fecha, r.entorno, r.sha, r.cat, r.resultado, r.defecto, r.evidencia]),
+      ], [14, 11, 10, 13, 10, 10, 12, 20]));
+    }
+
+    const changes = loadLog().filter((e) => e.caso === c.id);
+    if (changes.length) {
+      children.push(heading(HeadingLevel.HEADING_1, "6. Trazabilidad de cambios"));
+      children.push(dataTable([
+        ["Fecha", "Campo", "Antes", "Después", "Autor"],
+        ...changes.slice(0, 40).map((e) => [formatTs(e.ts), e.campo, short(e.antes, 80), short(e.despues, 80), e.autor || "—"]),
+      ], [16, 18, 26, 26, 14]));
+    }
+
+    const blob = await Packer.toBlob(buildDoc(children));
     download(blob, `${c.id}_ficha.docx`);
   } catch (err) {
     alert(err.message);
@@ -529,26 +892,37 @@ async function exportRegistro() {
   const runs = loadRuns();
   if (!runs.length) { alert("No hay corridas registradas."); return; }
   try {
-    const { Document, Packer, Paragraph, Table, TableRow, TableCell, TextRun, HeadingLevel, WidthType } = docxLib();
-    const cols = [["run_id", "run_id"], ["fecha", "fecha"], ["caso", "caso"], ["entorno", "entorno"], ["sha", "sha"], ["cat", "CAT-S1"], ["resultado", "resultado"], ["defecto", "defecto"], ["evidencia", "evidencia"]];
-    const header = new TableRow({
-      children: cols.map(([, label]) => new TableCell({ children: [new Paragraph({ children: [new TextRun({ text: label, bold: true })] })] })),
-    });
-    const body = runs.map((r) => new TableRow({
-      children: cols.map(([key]) => new TableCell({ children: [new Paragraph({ children: [new TextRun({ text: String(r[key] ?? "") })] })] })),
-    }));
-    const doc = new Document({
-      sections: [{
-        children: [
-          para("Registro de corrida · QA", { run: { bold: true, size: 24 }, para: { heading: HeadingLevel.HEADING_1 } }),
-          para(`Generado ${new Date().toLocaleString("es-VE")} · ${runs.length} corridas`, { run: { italics: true, color: "666666" } }),
-          para(" "),
-          new Table({ width: { size: 100, type: WidthType.PERCENTAGE }, rows: [header, ...body] }),
-        ],
-      }],
-    });
-    const blob = await Packer.toBlob(doc);
+    const { Packer, HeadingLevel } = docxLib();
+    const children = [
+      ...titleBlock("Registro de corrida · QA", `Generado ${new Date().toLocaleString("es-VE")} · ${runs.length} corridas`),
+      heading(HeadingLevel.HEADING_1, "1. Corridas"),
+      dataTable([
+        ["run_id", "Fecha", "Caso", "Entorno", "SHA", "CAT-S1", "Resultado", "Defecto", "Evidencia"],
+        ...runs.map((r) => [r.run_id, r.fecha, r.caso, r.entorno, r.sha, r.cat, r.resultado, r.defecto, r.evidencia]),
+      ], [11, 10, 12, 9, 12, 9, 9, 10, 18]),
+    ];
+    const blob = await Packer.toBlob(buildDoc(children));
     download(blob, "registro_corrida.docx");
+  } catch (err) {
+    alert(err.message);
+  }
+}
+
+async function exportCambios() {
+  const log = loadLog();
+  if (!log.length) { alert("No hay cambios registrados."); return; }
+  try {
+    const { Packer, HeadingLevel } = docxLib();
+    const children = [
+      ...titleBlock("Trazabilidad de cambios · QA", `Generado ${new Date().toLocaleString("es-VE")} · ${log.length} cambios`),
+      heading(HeadingLevel.HEADING_1, "1. Cambios"),
+      dataTable([
+        ["Fecha", "Caso", "Campo", "Antes", "Después", "Autor"],
+        ...log.map((e) => [formatTs(e.ts), e.caso, e.campo, short(e.antes, 90), short(e.despues, 90), e.autor || "—"]),
+      ], [15, 11, 14, 24, 24, 12]),
+    ];
+    const blob = await Packer.toBlob(buildDoc(children));
+    download(blob, "trazabilidad_cambios.docx");
   } catch (err) {
     alert(err.message);
   }
