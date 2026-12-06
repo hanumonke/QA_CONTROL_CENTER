@@ -6,7 +6,7 @@ Webapp estática para llevar el control de las pruebas: filtra los 172 casos de 
 
 ## Qué incluye
 
-- **Casos de prueba**: filtros por texto, nivel (UT/IT/UI/NF), componente, prioridad, modalidad, estado, épica y estado de corrida. Cada épica usa el color de Taiga (SE, GC, SC, AF, TH, PL).
+- **Casos de prueba**: filtros por texto, nivel (UT/IT/UI/NF), componente, prioridad, modalidad, estado, épica, sprint y estado de corrida. Cada épica usa el color de Taiga (SE, GC, SC, AF, TH, PL); la columna **Sprint** muestra el milestone de Taiga de la historia que cubre el caso.
 - **Ficha por caso**: precondiciones, pasos numerados, resultado esperado y diagrama de flujo generado desde los pasos. Se puede **editar** cualquier campo de la ficha; cada cambio queda en una **bitácora de trazabilidad** (fecha, campo, antes, después, autor) exportable e importable.
 - **Trazabilidad**: para cualquier código (historia, RF, RNF, RN, CU, prueba, error) muestra sus relaciones entrantes y salientes; cada nodo es navegable.
 - **Errores**: los 21 códigos `ERR-*` con su mensaje propuesto.
@@ -18,7 +18,7 @@ Webapp estática para llevar el control de las pruebas: filtra los 172 casos de 
 ## Cómo usarla (paso a paso)
 
 ### 1. Elegir qué vas a probar
-1. Abre la app y usa los filtros de **Casos de prueba**: texto (ID, título, pasos), nivel (UT/IT/UI/NF), componente, prioridad, modalidad, estado o épica. El contador indica cuántos quedan.
+1. Abre la app y usa los filtros de **Casos de prueba**: texto (ID, título, pasos), nivel (UT/IT/UI/NF), componente, prioridad, modalidad, estado, épica o sprint. El contador indica cuántos quedan.
 2. Pulsa `/` en cualquier momento para saltar al buscador.
 3. La columna **Corrida** muestra el último resultado (`OK`/`FAIL`) de cada prueba; el filtro **Corrida** permite ver «Sin correr», «Con OK» o «Con FAIL».
 
@@ -67,9 +67,11 @@ index.html            app estática
 assets/app.js         lógica (filtros, trazabilidad, diagramas, registro, .docx)
 assets/styles.css     estilos
 data/matriz.json      datos generados desde los xlsx
+data/sprints.json     sprint de Taiga por historia (milestone)
 data/tests.json       inventario de tests y enlaces al código
 source/*.xlsx         fuente de verdad (matriz v2 + catálogo de errores)
-tools/build_data.py   xlsx → data/matriz.json
+tools/build_data.py   xlsx + sprints → data/matriz.json
+tools/build_sprints.py  Taiga → data/sprints.json
 tools/build_tests.py  repos → data/tests.json
 .github/workflows/    publicación automática en GitHub Pages
 ```
@@ -78,13 +80,19 @@ tools/build_tests.py  repos → data/tests.json
 
 1. Edita la matriz o el catálogo de errores en Excel.
 2. Copia los xlsx a `source/` (mismos nombres: `Matriz_Trazabilidad_QA_v2.xlsx` y `Catalogo_Errores_QA_v1.xlsx`).
-3. Regenera el JSON:
+3. Refresca el sprint de cada historia desde Taiga:
+
+```bash
+python3 tools/build_sprints.py
+```
+
+4. Regenera el JSON:
 
 ```bash
 python3 tools/build_data.py
 ```
 
-4. Commit y push a `main`: GitHub Pages se actualiza solo.
+5. Commit y push a `main`: GitHub Pages se actualiza solo.
 
 ## Probar en local
 

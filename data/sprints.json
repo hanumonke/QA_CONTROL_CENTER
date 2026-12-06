@@ -1,0 +1,60 @@
+{
+  "generated": "2026-12-06T00:16:07+00:00",
+  "sprints": [
+    {
+      "name": "Sprint 8",
+      "start": "2027-02-17",
+      "finish": "2027-02-24",
+      "closed": false
+    },
+    {
+      "name": "Sprint 7",
+      "start": "2027-02-10",
+      "finish": "2027-02-17",
+      "closed": false
+    },
+    {
+      "name": "Sprint 6",
+      "start": "2027-02-03",
+      "finish": "2027-02-10",
+      "closed": false
+    },
+    {
+      "name": "Sprint 5",
+      "start": "2027-01-27",
+      "finish": "2027-02-03",
+      "closed": false
+    },
+    {
+      "name": "Sprint 4",
+      "start": "2027-01-20",
+      "finish": "2027-01-27",
+      "closed": false
+    },
+    {
+      "name": "Sprint 3",
+      "start": "2026-12-16",
+      "finish": "2027-01-20",
+      "closed": false
+    },
+    {
+      "name": "Sprint 2",
+      "start": "2026-12-09",
+      "finish": "2026-12-16",
+      "closed": false
+    },
+    {
+      "name": "Sprint 1",
+      "start": "2026-12-02",
+      "finish": "2026-12-09",
+      "closed": false
+    }
+  ],
+  "historias": {
+    "SE-01": "Sprint 1",
+    "PL-04": "Sprint 1",
+    "PL-06": "Sprint 1",
+    "PL-07": "Sprint 1",
+    "PL-08": "Sprint 1"
+  }
+}

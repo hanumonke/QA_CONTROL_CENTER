@@ -114,6 +114,9 @@ function renderFilters() {
   fillSelect($("#f-estado"), distinct("estado"));
   $("#f-epica").innerHTML = '<option value="">Todas</option>' + state.data.epicas
     .map((e) => `<option value="${esc(e.codigo)}">${esc(e.codigo)} · ${esc(e.epica)}</option>`).join("");
+  $("#f-sprint").innerHTML = '<option value="">Todos</option>' +
+    (state.data.meta.sprints || []).map((s) => `<option value="${esc(s)}">${esc(s)}</option>`).join("") +
+    '<option value="__none__">Sin sprint</option>';
   $("#casos-list").innerHTML = state.data.casos
     .map((c) => `<option value="${esc(c.id)}">${esc(c.titulo)}</option>`).join("");
 
@@ -142,10 +145,12 @@ function wireFilters() {
     $("#" + id).addEventListener("change", () => renderCasos());
   }
   $("#f-corrida").addEventListener("change", renderCasos);
+  $("#f-sprint").addEventListener("change", renderCasos);
   $("#f-clear").addEventListener("click", () => {
     $("#f-q").value = "";
     for (const id of Object.keys(map)) $("#" + id).value = "";
     $("#f-corrida").value = "";
+    $("#f-sprint").value = "";
     renderCasos();
   });
 }
@@ -158,15 +163,20 @@ function filteredCasos() {
     estado: $("#f-estado").value, epica: $("#f-epica").value,
   };
   const rc = $("#f-corrida").value;
+  const sprint = $("#f-sprint").value;
   const stMap = rc ? runStatusMap() : null;
   return state.data.casos.filter((c) => {
     for (const [k, v] of Object.entries(f)) if (v && c[k] !== v) return false;
+    if (sprint) {
+      const sprints = c.sprints || [];
+      if (sprint === "__none__" ? sprints.length : !sprints.includes(sprint)) return false;
+    }
     if (rc) {
       const st = stMap[c.id];
       if (rc === "none" ? st : (!st || st.resultado !== rc)) return false;
     }
     if (q) {
-      const hay = `${c.id} ${c.titulo} ${c.pasos} ${c.resultado} ${c.historias} ${c.componente}`.toLowerCase();
+      const hay = `${c.id} ${c.titulo} ${c.pasos} ${c.resultado} ${c.historias} ${c.componente} ${(c.sprints || []).join(" ")}`.toLowerCase();
       if (!hay.includes(q)) return false;
     }
     return true;
@@ -187,6 +197,7 @@ function renderCasos() {
       <td>${renderCaseId(c.id, testsForCase(c.id))}</td>
       <td><span class="pill nivel-${esc(c.nivel)}">${esc(c.nivel)}</span></td>
       <td>${epicChip(c.epica)}</td>
+      <td>${c.sprints?.length ? `<span class="pill">${esc(c.sprints.join(", "))}</span>` : '<span class="muted">—</span>'}</td>
       <td class="title">${esc(c.titulo)}</td>
       <td>${esc(c.componente)}</td>
       <td>${esc(c.prioridad)}</td>
@@ -333,7 +344,7 @@ function renderFicha() {
     const fields = [
       ["Precondiciones", c.precondiciones], ["Resultado esperado", c.resultado],
       ["Historia(s)", c.historias], ["Historia(s) sin alta", c.historias_sin_alta],
-      ["Épica", c.epica], ["Caso de uso", c.cu], ["RF", c.rf], ["RNF", c.rnf], ["RN", c.rn],
+      ["Sprint", (c.sprints || []).join(", ")], ["Épica", c.epica], ["Caso de uso", c.cu], ["RF", c.rf], ["RNF", c.rnf], ["RN", c.rn],
       ["Origen relación", c.origen_relacion], ["Responsable", c.responsable],
       ["Tipo de ejecución", c.tipo_ejecucion], ["Fuente", c.fuente], ["Motivo", c.motivo],
     ].filter(([, v]) => v && v !== "—");

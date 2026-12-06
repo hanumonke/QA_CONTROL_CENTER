@@ -9,6 +9,7 @@ import openpyxl
 ROOT = Path(__file__).resolve().parent.parent
 SOURCE = ROOT / "source"
 OUT = ROOT / "data" / "matriz.json"
+SPRINTS = ROOT / "data" / "sprints.json"
 EPIC_COLORS = {
     "SE": "#1f77b4", "GC": "#2ca02c", "SC": "#ff7f0e",
     "AF": "#9467bd", "TH": "#8c564b", "PL": "#7f7f7f",
@@ -151,6 +152,16 @@ def main():
     for epica in data["epicas"]:
         epica["color"] = EPIC_COLORS.get(epica["codigo"], "#7f7f7f")
     data["meta"]["epic_colors"] = EPIC_COLORS
+
+    sprints = json.loads(SPRINTS.read_text(encoding="utf-8")) if SPRINTS.exists() else {}
+    sprint_of = sprints.get("historias", {})
+    order = {s["name"]: i for i, s in enumerate(sorted(sprints.get("sprints", []), key=lambda s: s.get("start") or ""))}
+    for historia in data["historias"]:
+        historia["sprint"] = sprint_of.get(historia["id"], "")
+    for caso in data["casos"]:
+        codes = [code.strip() for code in caso.get("historias", "").split(",")]
+        caso["sprints"] = sorted({sprint_of[code] for code in codes if sprint_of.get(code)}, key=lambda name: order.get(name, len(order)))
+    data["meta"]["sprints"] = sorted({name for caso in data["casos"] for name in caso["sprints"]}, key=lambda name: order.get(name, len(order)))
     data["meta"]["counts"] = {key: len(value) for key, value in data.items() if isinstance(value, list)}
 
     OUT.parent.mkdir(parents=True, exist_ok=True)
